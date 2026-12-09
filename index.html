@@ -64,6 +64,18 @@ button{font:inherit;color:inherit}
 .id .now img{width:34px;height:34px;object-fit:contain;background:#fff;border-radius:50%;padding:3px}
 .id .now span{font-size:.875rem;color:var(--hero-muted)}
 .id .now b{color:var(--hero-ink);font-weight:600;display:block;line-height:1.1}
+.heads{min-width:0}
+.headsh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.heads h2{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--hero-muted);font-weight:600;margin:0}
+.headsall{background:none;border:0;padding:4px 0;color:var(--hero-ink);font:inherit;font-size:.8125rem;cursor:pointer;min-height:32px}
+.headsall:hover{text-decoration:underline}
+.headl{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.headl li{border-top:2px solid rgba(255,255,255,.18);padding-top:8px;min-width:0}
+.headl .hd{font-size:.75rem;color:var(--hero-muted);font-variant-numeric:tabular-nums}
+.headl a{display:block;color:var(--hero-ink);font-weight:600;text-decoration:none;line-height:1.3;margin-top:2px;overflow-wrap:anywhere}
+.headl a:hover{text-decoration:underline}
+.headl .hs{font-size:.8125rem;color:var(--hero-muted);margin-top:3px;line-height:1.35}
+@media (max-width:640px){.headl{grid-template-columns:minmax(0,1fr)}}
 .bests{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .best{border-top:2px solid rgba(255,255,255,.18);padding-top:8px}
 .best .k{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--hero-muted)}
@@ -284,6 +296,7 @@ footer p{margin:0 0 6px;max-width:70rem}
         </nav>
       </div>
     </div>
+    <section class="heads" aria-labelledby="heads-t"><div class="headsh"><h2 id="heads-t">Latest headlines</h2><button class="headsall" id="heads-all" type="button">All news <span aria-hidden="true">→</span></button></div><ol class="headl" id="heads"></ol></section>
     <ol class="path" id="path" aria-label="Teams and coaches"></ol>
     <div class="photos" id="photos" aria-label="Photos over the years"></div>
     <div class="bests" id="bests" aria-label="Career-best rounds"></div>
@@ -518,6 +531,9 @@ function table(host, cols, rows, opt) {
 
 // ---------- hero ----------
 function hero() {
+  document.getElementById('heads').replaceChildren(...NEWS.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3).map(n =>
+    h('li', null, h('div', { class: 'hd', text: fmtD(parse(n.date)) + ' · ' + n.src }), h('a', { href: n.url, target: '_blank', rel: 'noopener', text: n.title }), h('div', { class: 'hs', text: n.sum }))));
+  document.getElementById('heads-all').onclick = () => { setTab('news', true); document.getElementById('bar').scrollIntoView({ behavior: 'smooth' }); };
   document.getElementById('path').replaceChildren(...PATH.map(p => h('li', null, logo(p.team, 30), h('div', { style: 'min-width:0' }, h('div', { class: 'pt', text: p.name || p.team }), h('div', { class: 'py', text: p.yrs }), h('div', { class: 'pc' }, h('span', { text: p.role + ': ' }), p.coaches.flatMap(([n, u], i) => [i ? ', then ' : '', u ? h('a', { href: u, target: '_blank', rel: 'noopener', text: n }) : n]))))));
   document.getElementById('photos').replaceChildren(...PHOTOS.slice().reverse().map(p => p.nopic
     ? h('figure', { class: 'photo nopic' }, h('div', { class: 'frame' }, h('div', { style: 'display:flex;gap:6px' }, p.logos.map(t => logo(t, 40))), h('span', { text: p.note })), h('figcaption', null, h('b', { text: p.t }), p.s))
