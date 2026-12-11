@@ -73,6 +73,7 @@ button,select{font:inherit;color:inherit}
 .dl tfoot td{border-top:2px solid var(--line);border-bottom:0;font-weight:700}
 .dl .up{color:#5ee0a0}.dl .down{color:#ff9b9e}
 .dl .thism{color:var(--ink)}
+.dl .fld{font-size:.75rem;color:#8fd0ff;margin-top:2px;line-height:1.3}
 .lstat{margin:0 0 12px;font-size:.875rem;color:var(--ink);background:rgba(229,72,77,.1);border:1px solid rgba(229,72,77,.45);border-radius:12px;padding:10px 12px}
 .lhead{display:flex;gap:8px;align-items:center;font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;color:#ffb0b2}
 .lhead .lup{margin-left:auto;text-transform:none;letter-spacing:0;color:var(--muted)}
@@ -208,6 +209,7 @@ function paintDives() {
   card.hidden = false;
   const ht = s.event === '1M' ? '1M' : '3M';
   const live = LIVE && LIVE.sessions ? LIVE.sessions[s.start.slice(0, 10) + '|' + s.event + '|' + s.round] : null;
+  const field = live && live.field ? live.field : null;
   const all = code => DATA.rounds.flatMap(r => r.dives.filter(d => d[1] === code && d[2] === ht).map(d => ({ score: d[4], date: r.date, meet: r.meet, round: r.round, event: r.event, n: d[0] })));
   const inMeet = a => a.date >= MEET.start && a.date <= MEET.end;
   const rows = s.dives.map(([code, dd], i) => {
@@ -235,12 +237,13 @@ function paintDives() {
         h2('div', null, h2('div', { class: 'lk', text: lastI >= 0 ? 'After round ' + (lastI + 1) : 'After last dive' }), h2('div', { class: 'lv', text: lr && lr.now.placeAfter ? ord(lr.now.placeAfter) : '—' }), h2('div', { class: 'lw', text: lr ? 'Dive ' + (lastI + 1) + ' · ' + lr.code + ' · ' + f2(lr.now.score) : '' })),
         h2('div', null, h2('div', { class: 'lk', text: 'Total' }), h2('div', { class: 'lv', text: live.total != null ? f2(+live.total) : '—' }), h2('div', { class: 'lw', text: live.round ? 'Round ' + live.round + ' of ' + (live.ofRounds || rows.length) + ' under way' : '' }))));
   } else ls.hidden = true;
-  $('dl-note').textContent = 'His dive sheet from DiveMeets, in order. This meet is his score here: unofficial from DiveMeets live scoring during the session, then the official score once results are posted. Avg, last 5 is his average the last five times he did the dive (his season average and count underneath). Best ever is his highest score on that dive from the ' + ht + ' board, and Last time is his score the most recent time he did it, at any meet and in any event' + (s.event === 'Synchro 3M' ? ' (individual or synchro)' : '') + '.';
+  $('dl-note').textContent = 'His dive sheet from DiveMeets, in order. This meet is his score here: unofficial from DiveMeets live scoring during the session, then the official score once results are posted. In blue under it: how his version of that dive ranked against everyone else who did the same dive in this event (filled in once every diver\'s dive-by-dive scores are available). Avg, last 5 is his average the last five times he did the dive (his season average and count underneath). Best ever is his highest score on that dive from the ' + ht + ' board, and Last time is his score the most recent time he did it, at any meet and in any event' + (s.event === 'Synchro 3M' ? ' (individual or synchro)' : '') + '.';
   const cell = (a, cls) => a ? h2('td', { class: 'r' }, h2('div', { class: 'sc ' + (cls || ''), text: f2(a.score) }), h2('div', { class: 'wh hide-s', text: where(a) })) : h2('td', { class: 'r new', text: 'Not on record' });
   const nowCell = r => {
     if (!r.now) return h2('td', { class: 'r new', text: 'Pending' });
     const pb = !r.best || r.now.score > r.best.score, up = !r.last || r.now.score >= r.last.score;
     return h2('td', { class: 'r' }, h2('div', { class: 'sc ' + (pb ? 'best' : up ? 'up' : 'down'), text: (pb ? '★ ' : '') + f2(r.now.score) }),
+      field && field[r.code] ? h2('div', { class: 'fld' }, ord(field[r.code].rank) + ' of ' + field[r.code].n, h2('span', { class: 'hide-s', text: ' on ' + r.code }), ' · field avg ' + f2(field[r.code].avg), field[r.code].best != null ? h2('span', { class: 'hide-s', text: ' · top ' + f2(field[r.code].best) }) : null) : null,
       h2('div', { class: 'wh', text: (r.now.live ? 'Unofficial · ' + (r.now.placeAfter ? ord(r.now.placeAfter) + ' after round · ' : '') : '') + (pb ? 'New best' : r.last ? (up ? '+' : '') + f2(r.now.score - r.last.score) + ' vs last' : '') }));
   };
   const sum = k => rows.every(r => r[k]) ? f2(rows.reduce((t, r) => t + r[k].score, 0)) : '—';
