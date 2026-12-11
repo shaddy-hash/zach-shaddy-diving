@@ -73,6 +73,8 @@ button,select{font:inherit;color:inherit}
 .dl tfoot td{border-top:2px solid var(--line);border-bottom:0;font-weight:700}
 .dl .up{color:#5ee0a0}.dl .down{color:#ff9b9e}
 .dl .thism{color:var(--ink)}
+.lstat{margin:0 0 10px;font-size:.875rem;color:var(--ink);background:rgba(229,72,77,.1);border:1px solid rgba(229,72,77,.45);border-radius:10px;padding:7px 10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.lstat .ldot{width:8px;height:8px;border-radius:50%;background:var(--live);animation:pulse 1.8s infinite}
 .dl td:nth-child(4){background:rgba(90,169,240,.07)}
 @media (max-width:600px){.dl .hide-s{display:none}.dl td,.dl th{padding:8px 4px}.dl .dn{display:none}.dl th{font-size:.66rem;letter-spacing:.03em}}
 .dock{flex:1;min-height:420px;border:1px dashed #3a5677;border-radius:var(--r);background:var(--surface);display:flex;flex-direction:column;overflow:hidden}
@@ -115,7 +117,7 @@ button,select{font:inherit;color:inherit}
     <div class="video" id="video"></div>
     <div class="vmeta" id="vmeta"></div>
     <div class="sessions" id="sessions" role="group" aria-label="Zach's sessions"></div>
-    <section class="card" id="divecard" aria-labelledby="dl-t" hidden><h2 id="dl-t">Zach's dive list</h2><p class="note" id="dl-note"></p><div style="overflow-x:auto"><table class="dl" id="dl"></table></div></section>
+    <section class="card" id="divecard" aria-labelledby="dl-t" hidden><h2 id="dl-t">Zach's dive list</h2><p class="note" id="dl-note"></p><p class="lstat" id="dl-live" hidden></p><div style="overflow-x:auto"><table class="dl" id="dl"></table></div></section>
   </section>
   <aside class="col" aria-label="Live scores">
     <div class="dock" id="dock">
@@ -144,7 +146,7 @@ const $ = id => document.getElementById(id);
 const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const [x, v] of Object.entries(a)) { if (v == null) continue; if (x === 'text') e.textContent = v; else if (x.startsWith('on')) e.addEventListener(x.slice(2), v); else e.setAttribute(x, v); } for (const c of k.flat()) if (c != null) e.append(c); return e; };
 const fmtDay = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Chicago' });
 const fmtTime = d => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) + ' CT';
-let DATA = null, MEET = null, SES = [], cur = -1, manual = false, view = 'event', win = null, left = 0, timer = null;
+let LIVE = null, DATA = null, MEET = null, SES = [], cur = -1, manual = false, view = 'event', win = null, left = 0, timer = null;
 
 async function load() {
   let sched;
@@ -167,6 +169,7 @@ async function load() {
   $('mtitle').textContent = MEET.name;
   $('msub').textContent = MEET.where + ' · Zach Shaddy' + (MEET.team ? ' (' + MEET.team + ')' : '');
   pick(auto(), false);
+  loadLive(); setInterval(loadLive, 60000);
   setInterval(() => { if (!manual) { const a = auto(); if (a !== cur) pick(a, false); } paintSessions(); paintStatus(); }, 60000);
 }
 function fail(msg) { $('stage').replaceChildren(el('div', { class: 'empty' }, el('p', { text: msg }), el('a', { class: 'ghost', href: './', text: '← Back to The Shadboard' }))); $('status').textContent = 'Offline'; $('msub').textContent = ''; }
@@ -180,6 +183,10 @@ function pick(i, byUser) {
   paintSessions(); paintStatus(); paintDives();
   if (win && !win.closed) { left = 0; refresh(); } else paintDock();
 }
+async function loadLive() {
+  try { LIVE = await (await fetch('live.json?t=' + Date.now(), { cache: 'no-store' })).json(); } catch (e) { LIVE = null; }
+  if (cur >= 0) paintDives();
+}
 const f2 = x => x.toFixed(2);
 const RO = r => ({ Prelim: 0, Exhibition: 1, 'Consolation final': 2, Final: 3 }[r] ?? 1);
 const shortDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -188,25 +195,30 @@ function paintDives() {
   if (!s.dives || !s.dives.length || !DATA) { card.hidden = true; return; }
   card.hidden = false;
   const ht = s.event === '1M' ? '1M' : '3M';
+  const live = LIVE && LIVE.sessions ? LIVE.sessions[s.start.slice(0, 10) + '|' + s.event + '|' + s.round] : null;
   const all = code => DATA.rounds.flatMap(r => r.dives.filter(d => d[1] === code && d[2] === ht).map(d => ({ score: d[4], date: r.date, meet: r.meet, round: r.round, event: r.event, n: d[0] })));
   const inMeet = a => a.date >= MEET.start && a.date <= MEET.end;
   const rows = s.dives.map(([code, dd], i) => {
     const at = all(code), before = at.filter(a => a.date < MEET.start).sort((a, b) => a.date.localeCompare(b.date) || RO(a.round) - RO(b.round) || a.n - b.n);
     const best = before.reduce((m, a) => !m || a.score > m.score ? a : m, null), last = before[before.length - 1] || null;
-    const now = at.filter(a => inMeet(a) && a.event === s.event && a.round === s.round && a.n === i + 1)[0] || null;
+    const off = at.filter(a => inMeet(a) && a.event === s.event && a.round === s.round && a.n === i + 1)[0] || null;
+    const lv = !off && live && live.dives && live.dives[i + 1] != null ? { score: +live.dives[i + 1], live: true } : null;
+    const now = off || lv;
     return { i, code, dd, best, last, now, count: before.length };
   });
   const evName = e => e === 'Synchro 3M' ? 'Synchro' : /^HS/.test(e) ? 'High school' : e;
   const where = a => (a.event !== s.event ? evName(a.event) + ' · ' : '') + a.meet.replace(/ Men and Women.*| Diving Invitetional/, '') + ' · ' + shortDate(a.date);
   const posted = rows.filter(r => r.now).length;
   $('dl-t').textContent = "Zach's dive list · " + s.label;
-  $('dl-note').textContent = 'His dive sheet from DiveMeets, in order. This meet is his official score here (it fills in once the results are posted). Best ever is his highest score on that dive from the ' + ht + ' board, and Last time is his score the most recent time he did it, at any meet and in any event' + (s.event === 'Synchro 3M' ? ' (individual or synchro)' : '') + '.';
+  const anyOff = rows.some(r => r.now && !r.now.live), ls = $('dl-live');
+  if (live && !anyOff && rows.some(r => r.now)) { ls.hidden = false; ls.replaceChildren(h2('span', { class: 'ldot' }), h2('b', { text: 'Live, unofficial: ' }), (live.place ? live.place + ' after round ' + live.afterRound + ' of ' + (live.ofRounds || rows.length) : 'in progress') + (live.total != null ? ' · total ' + f2(+live.total) : '') + (LIVE.updated ? ' · updated ' + fmtTime(new Date(LIVE.updated)) : '')); } else ls.hidden = true;
+  $('dl-note').textContent = 'His dive sheet from DiveMeets, in order. This meet is his score here: unofficial from DiveMeets live scoring during the session, then the official score once results are posted. Best ever is his highest score on that dive from the ' + ht + ' board, and Last time is his score the most recent time he did it, at any meet and in any event' + (s.event === 'Synchro 3M' ? ' (individual or synchro)' : '') + '.';
   const cell = (a, cls) => a ? h2('td', { class: 'r' }, h2('div', { class: 'sc ' + (cls || ''), text: f2(a.score) }), h2('div', { class: 'wh hide-s', text: where(a) })) : h2('td', { class: 'r new', text: 'Not on record' });
   const nowCell = r => {
     if (!r.now) return h2('td', { class: 'r new', text: 'Pending' });
     const pb = !r.best || r.now.score > r.best.score, up = !r.last || r.now.score >= r.last.score;
     return h2('td', { class: 'r' }, h2('div', { class: 'sc ' + (pb ? 'best' : up ? 'up' : 'down'), text: (pb ? '★ ' : '') + f2(r.now.score) }),
-      h2('div', { class: 'wh', text: pb ? 'New best' : r.last ? (up ? '+' : '') + f2(r.now.score - r.last.score) + ' vs last' : '' }));
+      h2('div', { class: 'wh', text: (r.now.live ? 'Unofficial · ' : '') + (pb ? 'New best' : r.last ? (up ? '+' : '') + f2(r.now.score - r.last.score) + ' vs last' : '') }));
   };
   const sum = k => rows.every(r => r[k]) ? f2(rows.reduce((t, r) => t + r[k].score, 0)) : '—';
   const nowSum = posted ? f2(rows.reduce((t, r) => t + (r.now ? r.now.score : 0), 0)) : '—';
