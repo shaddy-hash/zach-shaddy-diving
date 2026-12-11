@@ -229,10 +229,10 @@ function paintDives() {
   if (live && !anyOff && rows.some(r => r.now)) {
     const lastI = rows.reduce((m, r, i) => r.now ? i : m, -1), lr = rows[lastI];
     ls.hidden = false;
-    ls.replaceChildren(h2('div', { class: 'lhead' }, h2('span', { class: 'ldot' }), h2('b', { text: 'Live · unofficial' }), h2('span', { class: 'lup', text: (LIVE.updated ? 'scores from ' + fmtTime(new Date(LIVE.updated)) : '') + (liveChecked ? ' · checked ' + liveChecked.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: 'America/Chicago' }) + (+$('every').value ? ', every ' + $('every').selectedOptions[0].text : ', auto-refresh off') : '') })),
+    ls.replaceChildren(h2('div', { class: 'lhead' }, h2('span', { class: 'ldot' }), h2('b', { text: 'Live · unofficial' }), h2('span', { class: 'lup', text: (LIVE.updated ? 'DiveMeets copied ' + fmtTime(new Date(LIVE.updated)) : '') + (liveChecked ? ' · page checked ' + liveChecked.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: 'America/Chicago' }) + (+$('every').value ? ', every ' + $('every').selectedOptions[0].text : ', auto-refresh off') : '') })),
       h2('div', { class: 'lgrid' },
         h2('div', null, h2('div', { class: 'lk', text: 'Current place' }), h2('div', { class: 'lv', text: live.currentPlace ? ord(live.currentPlace) : '—' })),
-        h2('div', null, h2('div', { class: 'lk', text: 'After last dive' }), h2('div', { class: 'lv', text: lr && lr.now.placeAfter ? ord(lr.now.placeAfter) : '—' }), h2('div', { class: 'lw', text: lr ? 'Dive ' + (lastI + 1) + ' · ' + lr.code + ' · ' + f2(lr.now.score) : '' })),
+        h2('div', null, h2('div', { class: 'lk', text: lastI >= 0 ? 'After round ' + (lastI + 1) : 'After last dive' }), h2('div', { class: 'lv', text: lr && lr.now.placeAfter ? ord(lr.now.placeAfter) : '—' }), h2('div', { class: 'lw', text: lr ? 'Dive ' + (lastI + 1) + ' · ' + lr.code + ' · ' + f2(lr.now.score) : '' })),
         h2('div', null, h2('div', { class: 'lk', text: 'Total' }), h2('div', { class: 'lv', text: live.total != null ? f2(+live.total) : '—' }), h2('div', { class: 'lw', text: live.round ? 'Round ' + live.round + ' of ' + (live.ofRounds || rows.length) + ' under way' : '' }))));
   } else ls.hidden = true;
   $('dl-note').textContent = 'His dive sheet from DiveMeets, in order. This meet is his score here: unofficial from DiveMeets live scoring during the session, then the official score once results are posted. Avg, last 5 is his average the last five times he did the dive (his season average and count underneath). Best ever is his highest score on that dive from the ' + ht + ' board, and Last time is his score the most recent time he did it, at any meet and in any event' + (s.event === 'Synchro 3M' ? ' (individual or synchro)' : '') + '.';
@@ -241,7 +241,7 @@ function paintDives() {
     if (!r.now) return h2('td', { class: 'r new', text: 'Pending' });
     const pb = !r.best || r.now.score > r.best.score, up = !r.last || r.now.score >= r.last.score;
     return h2('td', { class: 'r' }, h2('div', { class: 'sc ' + (pb ? 'best' : up ? 'up' : 'down'), text: (pb ? '★ ' : '') + f2(r.now.score) }),
-      h2('div', { class: 'wh', text: (r.now.live ? 'Unofficial · ' + (r.now.placeAfter ? ord(r.now.placeAfter) + ' after dive · ' : '') : '') + (pb ? 'New best' : r.last ? (up ? '+' : '') + f2(r.now.score - r.last.score) + ' vs last' : '') }));
+      h2('div', { class: 'wh', text: (r.now.live ? 'Unofficial · ' + (r.now.placeAfter ? ord(r.now.placeAfter) + ' after round · ' : '') : '') + (pb ? 'New best' : r.last ? (up ? '+' : '') + f2(r.now.score - r.last.score) + ' vs last' : '') }));
   };
   const sum = k => rows.every(r => r[k]) ? f2(rows.reduce((t, r) => t + r[k].score, 0)) : '—';
   const nowSum = posted ? f2(rows.reduce((t, r) => t + (r.now ? r.now.score : 0), 0)) : '—';
