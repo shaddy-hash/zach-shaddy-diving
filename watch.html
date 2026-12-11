@@ -72,7 +72,9 @@ button,select{font:inherit;color:inherit}
 .dl .new{color:var(--faint);font-size:.8125rem}
 .dl tfoot td{border-top:2px solid var(--line);border-bottom:0;font-weight:700}
 .dl .up{color:#5ee0a0}.dl .down{color:#ff9b9e}
-@media (max-width:600px){.dl .hide-s{display:none}.dl td,.dl th{padding:8px 5px}}
+.dl .thism{color:var(--ink)}
+.dl td:nth-child(4){background:rgba(90,169,240,.07)}
+@media (max-width:600px){.dl .hide-s{display:none}.dl td,.dl th{padding:8px 4px}.dl .dn{display:none}.dl th{font-size:.66rem;letter-spacing:.03em}}
 .dock{flex:1;min-height:420px;border:1px dashed #3a5677;border-radius:var(--r);background:var(--surface);display:flex;flex-direction:column;overflow:hidden}
 .dockhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
 .dockhead h2{margin:0;font-family:var(--display);font-weight:700;font-size:1.25rem}
@@ -196,20 +198,26 @@ function paintDives() {
   });
   const evName = e => e === 'Synchro 3M' ? 'Synchro' : /^HS/.test(e) ? 'High school' : e;
   const where = a => (a.event !== s.event ? evName(a.event) + ' · ' : '') + a.meet.replace(/ Men and Women.*| Diving Invitetional/, '') + ' · ' + shortDate(a.date);
-  const anyNow = rows.some(r => r.now);
+  const posted = rows.filter(r => r.now).length;
   $('dl-t').textContent = "Zach's dive list · " + s.label;
-  $('dl-note').textContent = 'His dive sheet from DiveMeets, in order. Best is his highest score ever on that dive from the ' + ht + ' board, and Last time is his score the most recent time he did it, at any meet and in any event' + (s.event === 'Synchro 3M' ? ' (individual or synchro)' : '') + '.' + (anyNow ? '' : ' Scores from this meet appear in a Here column once official results are posted.');
+  $('dl-note').textContent = 'His dive sheet from DiveMeets, in order. This meet is his official score here (it fills in once the results are posted). Best ever is his highest score on that dive from the ' + ht + ' board, and Last time is his score the most recent time he did it, at any meet and in any event' + (s.event === 'Synchro 3M' ? ' (individual or synchro)' : '') + '.';
   const cell = (a, cls) => a ? h2('td', { class: 'r' }, h2('div', { class: 'sc ' + (cls || ''), text: f2(a.score) }), h2('div', { class: 'wh hide-s', text: where(a) })) : h2('td', { class: 'r new', text: 'Not on record' });
+  const nowCell = r => {
+    if (!r.now) return h2('td', { class: 'r new', text: 'Pending' });
+    const pb = !r.best || r.now.score > r.best.score, up = !r.last || r.now.score >= r.last.score;
+    return h2('td', { class: 'r' }, h2('div', { class: 'sc ' + (pb ? 'best' : up ? 'up' : 'down'), text: (pb ? '★ ' : '') + f2(r.now.score) }),
+      h2('div', { class: 'wh', text: pb ? 'New best' : r.last ? (up ? '+' : '') + f2(r.now.score - r.last.score) + ' vs last' : '' }));
+  };
   const sum = k => rows.every(r => r[k]) ? f2(rows.reduce((t, r) => t + r[k].score, 0)) : '—';
+  const nowSum = posted ? f2(rows.reduce((t, r) => t + (r.now ? r.now.score : 0), 0)) : '—';
   $('dl').replaceChildren(
-    h2('thead', null, h2('tr', null, h2('th', { text: '#' }), h2('th', { text: 'Dive' }), h2('th', { class: 'r', text: 'DD' }), h2('th', { class: 'r', text: 'Best ever' }), h2('th', { class: 'r', text: 'Last time' }), anyNow ? h2('th', { class: 'r', text: 'Here' }) : null)),
+    h2('thead', null, h2('tr', null, h2('th', { text: '#' }), h2('th', { text: 'Dive' }), h2('th', { class: 'r', text: 'DD' }), h2('th', { class: 'r thism', text: 'This meet' }), h2('th', { class: 'r', text: 'Best ever' }), h2('th', { class: 'r', text: 'Last time' }))),
     h2('tbody', null, rows.map(r => h2('tr', null,
       h2('td', { class: 'n', text: r.i + 1 }),
       h2('td', null, h2('div', { class: 'code', text: r.code }), h2('div', { class: 'dn', text: (DATA.names[r.code] || '') + (r.count ? ' · dove it ' + r.count + '×' : '') })),
       h2('td', { class: 'r', text: r.dd.toFixed(1) }),
-      cell(r.best, 'best'), cell(r.last),
-      anyNow ? (r.now ? h2('td', { class: 'r' }, h2('div', { class: 'sc ' + (r.last && r.now.score >= r.last.score ? 'up' : 'down'), text: f2(r.now.score) })) : h2('td', { class: 'r new', text: '—' })) : null))),
-    h2('tfoot', null, h2('tr', null, h2('td'), h2('td', { text: 'Total' }), h2('td', { class: 'r', text: rows.reduce((t, r) => t + r.dd, 0).toFixed(1) }), h2('td', { class: 'r', text: sum('best') }), h2('td', { class: 'r', text: sum('last') }), anyNow ? h2('td', { class: 'r', text: sum('now') }) : null)));
+      nowCell(r), cell(r.best, 'best'), cell(r.last)))),
+    h2('tfoot', null, h2('tr', null, h2('td'), h2('td', { text: 'Total' }), h2('td', { class: 'r', text: rows.reduce((t, r) => t + r.dd, 0).toFixed(1) }), h2('td', { class: 'r' }, nowSum, posted && posted < rows.length ? h2('div', { class: 'wh', text: posted + ' of ' + rows.length + ' dives' }) : null), h2('td', { class: 'r', text: sum('best') }), h2('td', { class: 'r', text: sum('last') }))));
 }
 const h2 = (t, a, ...k) => el(t, a, ...k);
 function paintSessions() {
