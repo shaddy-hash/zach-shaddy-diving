@@ -76,6 +76,27 @@ button{font:inherit;color:inherit}
 .headl a:hover{text-decoration:underline}
 .headl .hs{font-size:.8125rem;color:var(--hero-muted);margin-top:3px;line-height:1.35}
 @media (max-width:640px){.headl{grid-template-columns:minmax(0,1fr)}}
+.meetbox{display:flex;flex-direction:column;gap:8px;width:min(100%,360px)}
+.meetbox:empty{display:none}
+.mb{border:1px solid rgba(255,255,255,.18);border-radius:var(--r);padding:10px 12px;background:rgba(255,255,255,.04);min-width:0}
+.mb.live{border-color:rgba(255,107,107,.6);background:rgba(255,107,107,.08)}
+.mb .mk{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--hero-muted);font-weight:600;display:flex;align-items:center;gap:6px}
+.mb.live .mk{color:#ff8a8a}
+.mb .dot{width:8px;height:8px;border-radius:50%;background:#ff5a5a;box-shadow:0 0 0 0 rgba(255,90,90,.7);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,90,90,.6)}70%{box-shadow:0 0 0 8px rgba(255,90,90,0)}100%{box-shadow:0 0 0 0 rgba(255,90,90,0)}}
+@media (prefers-reduced-motion:reduce){.mb .dot{animation:none}}
+.mb .mn{font-weight:600;color:var(--hero-ink);margin-top:3px;line-height:1.25}
+.mb .mw{font-size:.8125rem;color:var(--hero-muted);margin-top:2px}
+.mb .mev{font-size:.8125rem;color:var(--hero-ink);margin-top:4px}
+.mb .mev b{font-weight:600}
+.mb .ml{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mb .ml a{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:4px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.22);color:var(--hero-ink);text-decoration:none;font-size:.8125rem;font-weight:600}
+.mb.live .ml a{background:#ff5a5a;border-color:#ff5a5a;color:#fff}
+.mb .ml a:hover{filter:brightness(1.1);text-decoration:underline}
+.mb .up{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}
+.mb .up li+li{border-top:1px solid rgba(255,255,255,.12);padding-top:8px}
+.mb .nol{font-size:.75rem;color:var(--hero-muted);margin-top:4px}
+@media (max-width:640px){.idr{width:100%;min-width:0}.meetbox{width:100%}}
 .bests{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .best{border-top:2px solid rgba(255,255,255,.18);padding-top:8px}
 .best .k{font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--hero-muted)}
@@ -289,6 +310,7 @@ footer p{margin:0 0 6px;max-width:70rem}
         <p class="sub">Diver · Omaha, Nebraska · Creighton Prep → Bellevue West → Virginia Tech → Ball State</p>
       </div>
       <div class="idr">
+        <div class="meetbox" id="meetbox" aria-label="Meets now and upcoming"></div>
         <div class="now"><img src="https://a.espncdn.com/i/teamlogos/ncaa/500/2050.png" alt="" width="34" height="34"><span><b>Ball State University</b>Senior, 2026–27 · one more year of NCAA eligibility</span></div>
         <nav class="social" aria-label="Zach's social media">
           <a href="https://www.instagram.com/zach.shaddy/" target="_blank" rel="noopener"><span class="sn">Instagram</span> @zach.shaddy <span aria-hidden="true">↗</span></a>
@@ -431,6 +453,22 @@ const TEAM_ORDER = ['Creighton Prep', 'Bellevue West', 'Airborne Diving Academy'
 const EVENTS = ['1M', '3M', 'Platform', 'Synchro 3M', 'HS 1M (11 dives)', 'HS 1M dual (6 dives)'];
 const EVC = { '1M': 'var(--e1)', '3M': 'var(--e2)', 'Platform': 'var(--e3)', 'Synchro 3M': 'var(--e4)', 'HS 1M (11 dives)': 'var(--e5)', 'HS 1M dual (6 dives)': 'var(--e6)' };
 const SIX = ['1M', '3M', 'Platform', 'Synchro 3M'];
+// Meets now and upcoming. Dates are local calendar dates; "Now on" shows while today is between start and end.
+const SCHEDULE = [
+  { name: '2026 USA Diving Winter National Championships', team: 'RipFest', start: '2026-12-11', end: '2026-12-15', where: 'Midland, TX',
+    events: [['2026-12-11', '3M'], ['2026-12-12', '1M'], ['2026-12-14', 'Synchro 3M with Andrew Bell']],
+    links: [['Live results', 'https://secure.meetcontrol.com/divemeets/system/meetresultsext.php?meetnum=13208'], ['Livestream', 'https://www.youtube.com/c/USADivingTV']] },
+  { name: 'Ball State at Bellarmine', team: 'Ball State', start: '2027-01-09', end: '2027-01-09', where: 'Louisville, KY',
+    links: [['Ball State schedule', 'https://ballstatesports.com/sports/mens-swimming-and-diving/schedule']] },
+  { name: 'Ball State at Valparaiso', team: 'Ball State', start: '2027-01-22', end: '2027-01-22', where: 'Valparaiso, IN',
+    links: [['Ball State schedule', 'https://ballstatesports.com/sports/mens-swimming-and-diving/schedule']] },
+  { name: 'Ball State vs Southern Illinois', team: 'Ball State', start: '2027-01-30', end: '2027-01-30', where: 'Terre Haute, IN',
+    links: [['Ball State schedule', 'https://ballstatesports.com/sports/mens-swimming-and-diving/schedule']] },
+  { name: 'Butler Invitational', team: 'Ball State', start: '2027-01-31', end: '2027-01-31', where: 'Fishers, IN',
+    links: [['Ball State schedule', 'https://ballstatesports.com/sports/mens-swimming-and-diving/schedule']] },
+  { name: 'Missouri Valley Conference Championships', team: 'Ball State', start: '2027-02-17', end: '2027-02-20', where: 'Evansville, IN',
+    links: [['Ball State schedule', 'https://ballstatesports.com/sports/mens-swimming-and-diving/schedule']] }
+];
 const PHOTOS = [
   { src: 'https://pbs.twimg.com/media/FMZn0Q4XMAoLx5l?format=jpg&name=medium', team: 'Bellevue West', t: '4th at state', s: 'Feb 2022 · Bellevue West', credit: 'Bellevue West on X', href: 'https://x.com/TbirdEMPIRE/status/1496998085167583233', pos: '50% 15%' },
   { src: 'https://bloximages.newyork1.vip.townnews.com/omaha.com/content/tncms/assets/v3/editorial/a/3d/a3d24ff0-95ca-11ec-905c-db0e9fae29f9/6218169297cd1.image.jpg', team: 'Bellevue West', t: 'NSAA state meet', s: 'Feb 2022 · Lincoln', credit: 'Anna Reed / Omaha World-Herald', href: 'https://omaha.com/sports/high-school/omaha-creighton-preps-paul-mathews-wins-nebraska-state-boys-diving-title/article_a2d75b3c-95c4-11ec-852f-0b84a62ded7a.html', wide: true, pos: '40% 30%' },
@@ -529,8 +567,33 @@ function table(host, cols, rows, opt) {
   host.replaceChildren(sorted.length ? h('table', null, thead, tbody) : h('div', { class: 'empty', text: opt.empty || 'Nothing matches these filters.' }));
 }
 
+// ---------- meets now / upcoming ----------
+function meetBox() {
+  const today = new Date().toLocaleDateString('en-CA');
+  const fD = d3.utcFormat('%b %-d'), fW = d3.utcFormat('%a %b %-d');
+  const span = m => m.start === m.end ? fD(parse(m.start)) + ', ' + m.start.slice(0, 4) : fD(parse(m.start)) + '–' + (m.start.slice(5, 7) === m.end.slice(5, 7) ? d3.utcFormat('%-d')(parse(m.end)) : fD(parse(m.end))) + ', ' + m.end.slice(0, 4);
+  const links = m => m.links && m.links.length ? h('div', { class: 'ml' }, m.links.map(([t, u]) => h('a', { href: u, target: '_blank', rel: 'noopener' }, t, h('span', { 'aria-hidden': 'true', text: '↗' })))) : null;
+  const now = SCHEDULE.filter(m => m.start <= today && today <= m.end);
+  const next = SCHEDULE.filter(m => m.start > today).sort((a, b) => a.start.localeCompare(b.start)).slice(0, 2);
+  const kids = [];
+  for (const m of now) {
+    const ev = (m.events || []).filter(([d]) => d >= today);
+    kids.push(h('section', { class: 'mb live' },
+      h('div', { class: 'mk' }, h('span', { class: 'dot', 'aria-hidden': 'true' }), 'Now on'),
+      h('div', { class: 'mn', text: m.name }),
+      h('div', { class: 'mw', text: span(m) + ' · ' + m.where }),
+      ev.length ? h('div', { class: 'mev' }, ...ev.flatMap(([d, e], i) => [i ? ' · ' : '', h('b', { text: d === today ? 'Today' : fW(parse(d)).split(' ')[0] }), ' ' + e])) : null,
+      links(m)));
+  }
+  if (next.length) kids.push(h('section', { class: 'mb' }, h('div', { class: 'mk', text: 'Upcoming' }),
+    h('ul', { class: 'up' }, next.map(m => h('li', null, h('div', { class: 'mn', text: m.name }), h('div', { class: 'mw', text: span(m) + ' · ' + m.where }),
+      m.links && m.links.some(([t]) => t !== 'Ball State schedule') ? links(m) : h('div', { class: 'nol' }, 'No live links posted yet · ', h('a', { href: m.links[0][1], target: '_blank', rel: 'noopener', style: 'color:inherit', text: 'schedule' })))))));
+  document.getElementById('meetbox').replaceChildren(...kids);
+}
+
 // ---------- hero ----------
 function hero() {
+  meetBox();
   document.getElementById('heads').replaceChildren(...NEWS.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3).map(n =>
     h('li', null, h('div', { class: 'hd', text: fmtD(parse(n.date)) + ' · ' + n.src }), h('a', { href: n.url, target: '_blank', rel: 'noopener', text: n.title }), h('div', { class: 'hs', text: n.sum }))));
   document.getElementById('heads-all').onclick = () => { setTab('news', true); document.getElementById('bar').scrollIntoView({ behavior: 'smooth' }); };
