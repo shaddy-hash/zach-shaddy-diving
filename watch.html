@@ -55,6 +55,24 @@ button,select{font:inherit;color:inherit}
 .ses .st{font-size:.8125rem;color:var(--muted)}
 .ses.live .sd{color:#ff9b9e}
 .ses.done{opacity:.7}
+.card{border:1px solid var(--line);border-radius:var(--r);background:var(--surface);padding:14px 16px}
+.card h2{margin:0;font-family:var(--display);font-weight:700;font-size:1.3rem;line-height:1.15}
+.card .note{margin:2px 0 10px}
+.dl{width:100%;border-collapse:collapse;font-size:.9rem}
+.dl th{text-align:left;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.dl td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.dl tr:last-child td{border-bottom:0}
+.dl .r{text-align:right}
+.dl .n{color:var(--faint);font-variant-numeric:tabular-nums;width:1.5rem}
+.dl .code{font-family:var(--display);font-weight:700;font-size:1.15rem;letter-spacing:.02em;line-height:1}
+.dl .dn{font-size:.8125rem;color:var(--muted);margin-top:2px}
+.dl .sc{font-weight:700;font-variant-numeric:tabular-nums;font-size:1rem}
+.dl .sc.best{color:var(--gold)}
+.dl .wh{font-size:.75rem;color:var(--faint);margin-top:1px;line-height:1.3}
+.dl .new{color:var(--faint);font-size:.8125rem}
+.dl tfoot td{border-top:2px solid var(--line);border-bottom:0;font-weight:700}
+.dl .up{color:#5ee0a0}.dl .down{color:#ff9b9e}
+@media (max-width:600px){.dl .hide-s{display:none}.dl td,.dl th{padding:8px 5px}}
 .dock{flex:1;min-height:420px;border:1px dashed #3a5677;border-radius:var(--r);background:var(--surface);display:flex;flex-direction:column;overflow:hidden}
 .dockhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
 .dockhead h2{margin:0;font-family:var(--display);font-weight:700;font-size:1.25rem}
@@ -95,6 +113,7 @@ button,select{font:inherit;color:inherit}
     <div class="video" id="video"></div>
     <div class="vmeta" id="vmeta"></div>
     <div class="sessions" id="sessions" role="group" aria-label="Zach's sessions"></div>
+    <section class="card" id="divecard" aria-labelledby="dl-t" hidden><h2 id="dl-t">Zach's dive list</h2><p class="note" id="dl-note"></p><div style="overflow-x:auto"><table class="dl" id="dl"></table></div></section>
   </section>
   <aside class="col" aria-label="Live scores">
     <div class="dock" id="dock">
@@ -123,7 +142,7 @@ const $ = id => document.getElementById(id);
 const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const [x, v] of Object.entries(a)) { if (v == null) continue; if (x === 'text') e.textContent = v; else if (x.startsWith('on')) e.addEventListener(x.slice(2), v); else e.setAttribute(x, v); } for (const c of k.flat()) if (c != null) e.append(c); return e; };
 const fmtDay = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Chicago' });
 const fmtTime = d => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) + ' CT';
-let MEET = null, SES = [], cur = -1, manual = false, view = 'event', win = null, left = 0, timer = null;
+let DATA = null, MEET = null, SES = [], cur = -1, manual = false, view = 'event', win = null, left = 0, timer = null;
 
 async function load() {
   let sched;
@@ -131,6 +150,8 @@ async function load() {
     const txt = await (await fetch('index.html', { cache: 'no-store' })).text();
     const m = txt.match(/const SCHEDULE = (\[[\s\S]*?\n\]);/);
     sched = Function('"use strict";return ' + m[1])();
+    const dm = txt.match(/const DATA = (\{.*?\});\n/s);
+    if (dm) try { DATA = JSON.parse(dm[1]); } catch (e) { DATA = null; }
   } catch (e) { return fail('Could not load the meet schedule. Go back to The Shadboard and try again.'); }
   const want = new URLSearchParams(location.search).get('m');
   const withWatch = sched.filter(x => x.watch && x.watch.length);
@@ -154,9 +175,43 @@ function pick(i, byUser) {
   cur = i; const s = SES[i];
   $('video').replaceChildren(el('iframe', { src: 'https://www.youtube.com/embed/' + s.yt + '?autoplay=1&mute=1&playsinline=1&rel=0', title: 'USA Diving live stream: ' + s.label, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: '' }));
   $('vmeta').replaceChildren(el('span', null, el('b', { text: s.label }), ' · ' + fmtDay(s.s) + ', ' + fmtTime(s.s)), el('a', { href: 'https://www.youtube.com/watch?v=' + s.yt, target: '_blank', rel: 'noopener', text: 'Open on YouTube ↗' }), el('span', { class: 'note', text: 'Video starts muted. Tap the speaker to unmute.' }));
-  paintSessions(); paintStatus();
+  paintSessions(); paintStatus(); paintDives();
   if (win && !win.closed) { left = 0; refresh(); } else paintDock();
 }
+const f2 = x => x.toFixed(2);
+const RO = r => ({ Prelim: 0, Exhibition: 1, 'Consolation final': 2, Final: 3 }[r] ?? 1);
+const shortDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+function paintDives() {
+  const s = SES[cur], card = $('divecard');
+  if (!s.dives || !s.dives.length || !DATA) { card.hidden = true; return; }
+  card.hidden = false;
+  const ht = s.event === '1M' ? '1M' : '3M';
+  const all = code => DATA.rounds.flatMap(r => r.dives.filter(d => d[1] === code && d[2] === ht).map(d => ({ score: d[4], date: r.date, meet: r.meet, round: r.round, event: r.event, n: d[0] })));
+  const inMeet = a => a.date >= MEET.start && a.date <= MEET.end;
+  const rows = s.dives.map(([code, dd], i) => {
+    const at = all(code), before = at.filter(a => a.date < MEET.start).sort((a, b) => a.date.localeCompare(b.date) || RO(a.round) - RO(b.round) || a.n - b.n);
+    const best = before.reduce((m, a) => !m || a.score > m.score ? a : m, null), last = before[before.length - 1] || null;
+    const now = at.filter(a => inMeet(a) && a.event === s.event && a.round === s.round && a.n === i + 1)[0] || null;
+    return { i, code, dd, best, last, now, count: before.length };
+  });
+  const evName = e => e === 'Synchro 3M' ? 'Synchro' : /^HS/.test(e) ? 'High school' : e;
+  const where = a => (a.event !== s.event ? evName(a.event) + ' · ' : '') + a.meet.replace(/ Men and Women.*| Diving Invitetional/, '') + ' · ' + shortDate(a.date);
+  const anyNow = rows.some(r => r.now);
+  $('dl-t').textContent = "Zach's dive list · " + s.label;
+  $('dl-note').textContent = 'His dive sheet from DiveMeets, in order. Best is his highest score ever on that dive from the ' + ht + ' board, and Last time is his score the most recent time he did it, at any meet and in any event' + (s.event === 'Synchro 3M' ? ' (individual or synchro)' : '') + '.' + (anyNow ? '' : ' Scores from this meet appear in a Here column once official results are posted.');
+  const cell = (a, cls) => a ? h2('td', { class: 'r' }, h2('div', { class: 'sc ' + (cls || ''), text: f2(a.score) }), h2('div', { class: 'wh hide-s', text: where(a) })) : h2('td', { class: 'r new', text: 'Not on record' });
+  const sum = k => rows.every(r => r[k]) ? f2(rows.reduce((t, r) => t + r[k].score, 0)) : '—';
+  $('dl').replaceChildren(
+    h2('thead', null, h2('tr', null, h2('th', { text: '#' }), h2('th', { text: 'Dive' }), h2('th', { class: 'r', text: 'DD' }), h2('th', { class: 'r', text: 'Best ever' }), h2('th', { class: 'r', text: 'Last time' }), anyNow ? h2('th', { class: 'r', text: 'Here' }) : null)),
+    h2('tbody', null, rows.map(r => h2('tr', null,
+      h2('td', { class: 'n', text: r.i + 1 }),
+      h2('td', null, h2('div', { class: 'code', text: r.code }), h2('div', { class: 'dn', text: (DATA.names[r.code] || '') + (r.count ? ' · dove it ' + r.count + '×' : '') })),
+      h2('td', { class: 'r', text: r.dd.toFixed(1) }),
+      cell(r.best, 'best'), cell(r.last),
+      anyNow ? (r.now ? h2('td', { class: 'r' }, h2('div', { class: 'sc ' + (r.last && r.now.score >= r.last.score ? 'up' : 'down'), text: f2(r.now.score) })) : h2('td', { class: 'r new', text: '—' })) : null))),
+    h2('tfoot', null, h2('tr', null, h2('td'), h2('td', { text: 'Total' }), h2('td', { class: 'r', text: rows.reduce((t, r) => t + r.dd, 0).toFixed(1) }), h2('td', { class: 'r', text: sum('best') }), h2('td', { class: 'r', text: sum('last') }), anyNow ? h2('td', { class: 'r', text: sum('now') }) : null)));
+}
+const h2 = (t, a, ...k) => el(t, a, ...k);
 function paintSessions() {
   $('sessions').replaceChildren(...SES.map((s, i) => { const st = state(s); return el('button', { type: 'button', class: 'ses ' + st, 'aria-pressed': String(i === cur), onclick: () => pick(i, true) },
     el('div', { class: 'sd' }, st === 'live' ? el('span', { class: 'dot', style: 'width:7px;height:7px;border-radius:50%;background:var(--live)' }) : null, st === 'live' ? 'On now' : st === 'done' ? 'Finished' : 'Upcoming'),
