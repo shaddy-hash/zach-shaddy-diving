@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Watch live · The Shadboard</title>
+<meta name="description" content="Watch Zach Shaddy dive live: the meet video stream next to DiveMeets live scores, refreshed automatically.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0b1d2e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Watch station: always dark, video on the left, live-scores dock on the right; stacked on phones. */
+:root{
+  color-scheme:dark;
+  --bg:#071019; --surface:#0f1b26; --surface-2:#162533; --ink:#eef4f9; --muted:#a6b6c4; --faint:#7d8f9e;
+  --line:#22344a; --accent:#5aa9f0; --live:#e5484d; --gold:#ffc83d;
+  --display:"Barlow Condensed","Arial Narrow",sans-serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --r:14px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;display:flex;flex-direction:column;min-height:100%}
+a{color:var(--accent)}
+button,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.wbar{display:flex;align-items:center;gap:14px;padding:10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--surface);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+.brand img{width:34px;height:34px;display:block}
+.brand b{font-family:var(--display);font-size:1.25rem;letter-spacing:.02em;text-transform:uppercase}
+.wtitle{min-width:0;flex:1}
+.wtitle h1{margin:0;font-family:var(--display);font-weight:700;font-size:1.35rem;line-height:1.1;letter-spacing:.01em}
+.wtitle .sub{color:var(--muted);font-size:.875rem}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.on{border-color:rgba(229,72,77,.7);color:#ffb0b2;background:rgba(229,72,77,.12)}
+.pill .dot{width:8px;height:8px;border-radius:50%;background:var(--live);animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.6)}70%{box-shadow:0 0 0 8px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
+@media (prefers-reduced-motion:reduce){.pill .dot{animation:none}}
+.stage{flex:1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);gap:14px;padding:14px max(14px,env(safe-area-inset-left,0px));min-height:0}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0;min-height:0}
+.video{flex:none;position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:var(--r);overflow:hidden;border:1px solid var(--line)}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vmeta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:.875rem;color:var(--muted)}
+.vmeta a{font-weight:600}
+.sessions{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.ses{appearance:none;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:64px}
+.ses:hover{border-color:var(--accent)}
+.ses[aria-pressed="true"]{border-color:var(--accent);background:#12304a}
+.ses .sd{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);display:flex;gap:6px;align-items:center}
+.ses .sl{font-weight:700;line-height:1.25;margin-top:2px}
+.ses .st{font-size:.8125rem;color:var(--muted)}
+.ses.live .sd{color:#ff9b9e}
+.ses.done{opacity:.7}
+.dock{flex:1;min-height:420px;border:1px dashed #3a5677;border-radius:var(--r);background:var(--surface);display:flex;flex-direction:column;overflow:hidden}
+.dockhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
+.dockhead h2{margin:0;font-family:var(--display);font-weight:700;font-size:1.25rem}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.875rem;color:var(--muted)}
+.ctl select{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-height:34px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:none;padding:6px 12px;cursor:pointer;min-height:34px;font-size:.8125rem;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#061726}
+.dockbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.dockbody p{margin:0;color:var(--muted);max-width:30rem}
+.big{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;background:var(--live);color:#fff;font-weight:700;font-size:1.05rem;padding:12px 22px;cursor:pointer;min-height:48px;text-decoration:none}
+.big:hover{filter:brightness(1.08)}
+.ghost{border:1px solid var(--line);background:none;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600;min-height:40px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.ghost:hover{border-color:var(--accent)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.count{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:700}
+.note{font-size:.8125rem;color:var(--faint)}
+.empty{margin:auto;text-align:center;padding:40px 20px;color:var(--muted)}
+@media (max-width:900px){
+  .stage{grid-template-columns:minmax(0,1fr)}
+  .stage{flex:none}
+  .dock{flex:none;min-height:0}
+  .sessions{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wtitle h1{font-size:1.15rem}
+  .brand b{display:none}
+}
+</style>
+</head>
+<body>
+<header class="wbar">
+  <a class="brand" href="./" title="Back to The Shadboard"><img src="favicon.svg" alt="" width="34" height="34"><b>The Shadboard</b></a>
+  <div class="wtitle"><h1 id="mtitle">Watch live</h1><div class="sub" id="msub">Loading the meet schedule…</div></div>
+  <span class="pill" id="status">Loading</span>
+</header>
+
+<main class="stage" id="stage">
+  <section class="col" aria-label="Video">
+    <div class="video" id="video"></div>
+    <div class="vmeta" id="vmeta"></div>
+    <div class="sessions" id="sessions" role="group" aria-label="Zach's sessions"></div>
+  </section>
+  <aside class="col" aria-label="Live scores">
+    <div class="dock" id="dock">
+      <div class="dockhead">
+        <h2>Live scores</h2>
+        <div class="ctl">
+          <div class="seg" role="group" aria-label="Scores page">
+            <button type="button" data-v="event" aria-pressed="true">Zach's event</button>
+            <button type="button" data-v="meet" aria-pressed="false">Whole meet</button>
+          </div>
+          <label>Refresh <select id="every" aria-label="Refresh every">
+            <option value="15">15 s</option><option value="30" selected>30 s</option><option value="60">1 min</option><option value="0">Off</option>
+          </select></label>
+        </div>
+      </div>
+      <div class="dockbody" id="dockbody"></div>
+    </div>
+  </aside>
+</main>
+
+<script>
+// Reads the meet schedule from the main site (index.html → const SCHEDULE) so there is one source of data.
+// DiveMeets does not allow its pages inside another site, so live scores open in a window placed exactly
+// over the right-hand panel and are re-loaded on a timer.
+const $ = id => document.getElementById(id);
+const el = (t, a, ...k) => { const e = document.createElement(t); if (a) for (const [x, v] of Object.entries(a)) { if (v == null) continue; if (x === 'text') e.textContent = v; else if (x.startsWith('on')) e.addEventListener(x.slice(2), v); else e.setAttribute(x, v); } for (const c of k.flat()) if (c != null) e.append(c); return e; };
+const fmtDay = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/Chicago' });
+const fmtTime = d => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Chicago' }) + ' CT';
+let MEET = null, SES = [], cur = -1, manual = false, view = 'event', win = null, left = 0, timer = null;
+
+async function load() {
+  let sched;
+  try {
+    const txt = await (await fetch('index.html', { cache: 'no-store' })).text();
+    const m = txt.match(/const SCHEDULE = (\[[\s\S]*?\n\]);/);
+    sched = Function('"use strict";return ' + m[1])();
+  } catch (e) { return fail('Could not load the meet schedule. Go back to The Shadboard and try again.'); }
+  const want = new URLSearchParams(location.search).get('m');
+  const withWatch = sched.filter(x => x.watch && x.watch.length);
+  const today = new Date().toLocaleDateString('en-CA');
+  MEET = withWatch.find(x => x.start === want) || withWatch.find(x => x.start <= today && today <= x.end) || withWatch.filter(x => x.end >= today).sort((a, b) => a.start.localeCompare(b.start))[0] || withWatch[withWatch.length - 1];
+  if (!MEET) return fail('No live sessions are listed right now. Check back when Zach has a meet coming up.');
+  SES = MEET.watch.map(s => ({ ...s, s: new Date(s.start), e: new Date(s.end) }));
+  const results = (MEET.links || []).find(([t]) => /live results/i.test(t));
+  MEET.results = results ? results[1] : null;
+  document.title = 'Watch live: ' + MEET.name + ' · The Shadboard';
+  $('mtitle').textContent = MEET.name;
+  $('msub').textContent = MEET.where + ' · Zach Shaddy' + (MEET.team ? ' (' + MEET.team + ')' : '');
+  pick(auto(), false);
+  setInterval(() => { if (!manual) { const a = auto(); if (a !== cur) pick(a, false); } paintSessions(); paintStatus(); }, 60000);
+}
+function fail(msg) { $('stage').replaceChildren(el('div', { class: 'empty' }, el('p', { text: msg }), el('a', { class: 'ghost', href: './', text: '← Back to The Shadboard' }))); $('status').textContent = 'Offline'; $('msub').textContent = ''; }
+function state(s, now = new Date()) { return now >= s.e ? 'done' : now >= new Date(s.s - 15 * 60000) ? 'live' : 'next'; }
+function auto() { const now = new Date(); const i = SES.findIndex(s => now < s.e); return i < 0 ? SES.length - 1 : i; }
+function pick(i, byUser) {
+  if (byUser) manual = true;
+  cur = i; const s = SES[i];
+  $('video').replaceChildren(el('iframe', { src: 'https://www.youtube.com/embed/' + s.yt + '?autoplay=1&mute=1&playsinline=1&rel=0', title: 'USA Diving live stream: ' + s.label, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: '' }));
+  $('vmeta').replaceChildren(el('span', null, el('b', { text: s.label }), ' · ' + fmtDay(s.s) + ', ' + fmtTime(s.s)), el('a', { href: 'https://www.youtube.com/watch?v=' + s.yt, target: '_blank', rel: 'noopener', text: 'Open on YouTube ↗' }), el('span', { class: 'note', text: 'Video starts muted. Tap the speaker to unmute.' }));
+  paintSessions(); paintStatus();
+  if (win && !win.closed) { left = 0; refresh(); } else paintDock();
+}
+function paintSessions() {
+  $('sessions').replaceChildren(...SES.map((s, i) => { const st = state(s); return el('button', { type: 'button', class: 'ses ' + st, 'aria-pressed': String(i === cur), onclick: () => pick(i, true) },
+    el('div', { class: 'sd' }, st === 'live' ? el('span', { class: 'dot', style: 'width:7px;height:7px;border-radius:50%;background:var(--live)' }) : null, st === 'live' ? 'On now' : st === 'done' ? 'Finished' : 'Upcoming'),
+    el('div', { class: 'sl', text: s.label }), el('div', { class: 'st', text: fmtDay(s.s) + ' · ' + fmtTime(s.s) })); }));
+}
+function paintStatus() {
+  const s = SES[cur], st = state(s), p = $('status');
+  p.className = 'pill' + (st === 'live' ? ' on' : '');
+  p.replaceChildren(...(st === 'live' ? [el('span', { class: 'dot' }), 'On now'] : [st === 'done' ? 'Session finished' : 'Starts ' + fmtDay(s.s) + ', ' + fmtTime(s.s)]));
+}
+const scoresUrl = () => view === 'meet' && MEET.results ? MEET.results : SES[cur].scores;
+function dockRect() {
+  const r = $('dock').getBoundingClientRect();
+  const chromeY = Math.max(0, window.outerHeight - window.innerHeight), chromeX = Math.max(0, (window.outerWidth - window.innerWidth) / 2);
+  return { left: Math.round(window.screenX + chromeX + r.left), top: Math.round(window.screenY + chromeY + r.top), width: Math.round(r.width), height: Math.max(300, Math.round(r.height - 30)) };
+}
+function openDocked() {
+  if (win && !win.closed) win.close();
+  const wide = window.matchMedia('(min-width:901px)').matches, d = dockRect();
+  win = wide ? window.open(scoresUrl(), 'shadboard-scores', `popup=yes,left=${d.left},top=${d.top},width=${d.width},height=${d.height}`) : window.open(scoresUrl(), 'shadboard-scores');
+  if (!win) { paintDock('blocked'); return; }
+  left = +$('every').value; paintDock(); tick();
+}
+function refresh() { if (win && !win.closed) { try { win.location.replace(scoresUrl()); } catch (e) { win.location.href = scoresUrl(); } } left = +$('every').value; }
+function tick() {
+  clearInterval(timer);
+  timer = setInterval(() => {
+    if (!win || win.closed) { clearInterval(timer); win = null; paintDock(); return; }
+    const every = +$('every').value; if (!every) { paintCount(); return; }
+    left -= 1; if (left <= 0) refresh(); paintCount();
+  }, 1000);
+}
+function paintCount() { const c = $('count'); if (c) c.textContent = +$('every').value ? left + ' s' : 'off'; }
+function paintDock(msg) {
+  const open = win && !win.closed, wide = window.matchMedia('(min-width:901px)').matches;
+  const url = scoresUrl();
+  const body = open ? [
+      el('p', null, el('b', { text: 'Live scores are open' }), wide ? ' in a window over this panel.' : ' in another tab.'),
+      el('p', null, 'Next refresh in ', el('span', { class: 'count', id: 'count', text: (+$('every').value ? left + ' s' : 'off') }), '.'),
+      el('div', { class: 'row' }, el('button', { class: 'ghost', type: 'button', onclick: () => { refresh(); paintCount(); }, text: 'Refresh now' }), wide ? el('button', { class: 'ghost', type: 'button', onclick: openDocked, text: 'Re-dock window' }) : null, el('button', { class: 'ghost', type: 'button', onclick: () => { win.close(); win = null; paintDock(); }, text: 'Close scores' })),
+      el('p', { class: 'note', text: 'If you move or resize this window, press Re-dock to line the scores up again.' })
+    ] : [
+      el('p', { text: wide ? 'DiveMeets live scores open in a window placed right over this panel, so the video and the scores sit side by side. The scores reload on the timer above.' : 'Live scores open in a new tab and reload on the timer above. Switch back here for the video.' }),
+      el('button', { class: 'big', type: 'button', onclick: openDocked, text: wide ? '▶ Show live scores here' : '▶ Open live scores' }),
+      msg === 'blocked' ? el('p', { class: 'note', style: 'color:#ffb0b2', text: 'Your browser blocked the scores window. Allow pop-ups for this site, then press the button again.' }) : null,
+      el('div', { class: 'row' }, el('a', { class: 'ghost', href: url, target: '_blank', rel: 'noopener', text: 'Open scores in a new tab ↗' }))
+    ];
+  $('dockbody').replaceChildren(...body.filter(Boolean));
+}
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  view = b.dataset.v; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  if (win && !win.closed) refresh(); paintDock();
+}));
+$('every').addEventListener('change', () => { left = +$('every').value; paintCount(); });
+window.addEventListener('pagehide', () => { if (win && !win.closed) win.close(); });
+load();
+</script>
+</body>
+</html>
