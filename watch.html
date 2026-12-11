@@ -82,7 +82,8 @@ button,select{font:inherit;color:inherit}
 .lw{font-size:.75rem;color:var(--muted)}
 .lstat .ldot{width:8px;height:8px;border-radius:50%;background:var(--live);animation:pulse 1.8s infinite}
 .dl td:nth-child(4){background:rgba(90,169,240,.07)}
-@media (max-width:600px){.dl .hide-s{display:none}.dl td,.dl th{padding:8px 4px}.dl .dn{display:none}.dl th{font-size:.66rem;letter-spacing:.03em}}
+@media (max-width:600px){.dl td:nth-child(4){background:rgba(90,169,240,.07)}}
+@media (max-width:600px){.dl .hide-s{display:none}.dl th:nth-child(3),.dl td:nth-child(3){display:none}.dl td,.dl th{padding:8px 4px}.dl .dn{display:none}.dl th{font-size:.66rem;letter-spacing:.03em}}
 .dock{flex:1;min-height:420px;border:1px dashed #3a5677;border-radius:var(--r);background:var(--surface);display:flex;flex-direction:column;overflow:hidden}
 .dockhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
 .dockhead h2{margin:0;font-family:var(--display);font-weight:700;font-size:1.25rem}
@@ -194,6 +195,7 @@ async function loadLive() {
   if (cur >= 0) paintDives();
 }
 const f2 = x => x.toFixed(2);
+const seasonOf = d => { const y = +d.slice(0, 4), m = +d.slice(5, 7); return m >= 8 ? y : y - 1; };
 const ord = n => { n = +n; const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); };
 const RO = r => ({ Prelim: 0, Exhibition: 1, 'Consolation final': 2, Final: 3 }[r] ?? 1);
 const shortDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
@@ -212,7 +214,9 @@ function paintDives() {
     const ld = live && live.dives ? live.dives[i + 1] : null;
     const lv = !off && ld != null ? { score: +(typeof ld === 'object' ? ld.score : ld), placeAfter: typeof ld === 'object' ? ld.placeAfter : null, live: true } : null;
     const now = off || lv;
-    return { i, code, dd, best, last, now, count: before.length };
+    const l5 = before.slice(-5), avg5 = l5.length ? l5.reduce((t, a) => t + a.score, 0) / l5.length : null;
+    const sea = before.filter(a => seasonOf(a.date) === seasonOf(MEET.start)), avgS = sea.length ? sea.reduce((t, a) => t + a.score, 0) / sea.length : null;
+    return { i, code, dd, best, last, now, count: before.length, avg5, n5: l5.length, avgS, nS: sea.length };
   });
   const evName = e => e === 'Synchro 3M' ? 'Synchro' : /^HS/.test(e) ? 'High school' : e;
   const where = a => (a.event !== s.event ? evName(a.event) + ' · ' : '') + a.meet.replace(/ Men and Women.*| Diving Invitetional/, '') + ' · ' + shortDate(a.date);
@@ -228,7 +232,7 @@ function paintDives() {
         h2('div', null, h2('div', { class: 'lk', text: 'After last dive' }), h2('div', { class: 'lv', text: lr && lr.now.placeAfter ? ord(lr.now.placeAfter) : '—' }), h2('div', { class: 'lw', text: lr ? 'Dive ' + (lastI + 1) + ' · ' + lr.code + ' · ' + f2(lr.now.score) : '' })),
         h2('div', null, h2('div', { class: 'lk', text: 'Total' }), h2('div', { class: 'lv', text: live.total != null ? f2(+live.total) : '—' }), h2('div', { class: 'lw', text: live.round ? 'Round ' + live.round + ' of ' + (live.ofRounds || rows.length) + ' under way' : '' }))));
   } else ls.hidden = true;
-  $('dl-note').textContent = 'His dive sheet from DiveMeets, in order. This meet is his score here: unofficial from DiveMeets live scoring during the session, then the official score once results are posted. Best ever is his highest score on that dive from the ' + ht + ' board, and Last time is his score the most recent time he did it, at any meet and in any event' + (s.event === 'Synchro 3M' ? ' (individual or synchro)' : '') + '.';
+  $('dl-note').textContent = 'His dive sheet from DiveMeets, in order. This meet is his score here: unofficial from DiveMeets live scoring during the session, then the official score once results are posted. Avg, last 5 is his average the last five times he did the dive (his season average and count underneath). Best ever is his highest score on that dive from the ' + ht + ' board, and Last time is his score the most recent time he did it, at any meet and in any event' + (s.event === 'Synchro 3M' ? ' (individual or synchro)' : '') + '.';
   const cell = (a, cls) => a ? h2('td', { class: 'r' }, h2('div', { class: 'sc ' + (cls || ''), text: f2(a.score) }), h2('div', { class: 'wh hide-s', text: where(a) })) : h2('td', { class: 'r new', text: 'Not on record' });
   const nowCell = r => {
     if (!r.now) return h2('td', { class: 'r new', text: 'Pending' });
@@ -239,13 +243,15 @@ function paintDives() {
   const sum = k => rows.every(r => r[k]) ? f2(rows.reduce((t, r) => t + r[k].score, 0)) : '—';
   const nowSum = posted ? f2(rows.reduce((t, r) => t + (r.now ? r.now.score : 0), 0)) : '—';
   $('dl').replaceChildren(
-    h2('thead', null, h2('tr', null, h2('th', { text: '#' }), h2('th', { text: 'Dive' }), h2('th', { class: 'r', text: 'DD' }), h2('th', { class: 'r thism', text: 'This meet' }), h2('th', { class: 'r', text: 'Best ever' }), h2('th', { class: 'r', text: 'Last time' }))),
+    h2('thead', null, h2('tr', null, h2('th', { text: '#' }), h2('th', { text: 'Dive' }), h2('th', { class: 'r', text: 'DD' }), h2('th', { class: 'r thism', text: 'This meet' }), h2('th', { class: 'r', text: 'Avg, last 5' }), h2('th', { class: 'r', text: 'Best ever' }), h2('th', { class: 'r', text: 'Last time' }))),
     h2('tbody', null, rows.map(r => h2('tr', null,
       h2('td', { class: 'n', text: r.i + 1 }),
       h2('td', null, h2('div', { class: 'code', text: r.code }), h2('div', { class: 'dn', text: (DATA.names[r.code] || '') + (r.count ? ' · dove it ' + r.count + '×' : '') })),
       h2('td', { class: 'r', text: r.dd.toFixed(1) }),
-      nowCell(r), cell(r.best, 'best'), cell(r.last)))),
-    h2('tfoot', null, h2('tr', null, h2('td'), h2('td', { text: 'Total' }), h2('td', { class: 'r', text: rows.reduce((t, r) => t + r.dd, 0).toFixed(1) }), h2('td', { class: 'r' }, nowSum, posted && posted < rows.length ? h2('div', { class: 'wh', text: posted + ' of ' + rows.length + ' dives' }) : null), h2('td', { class: 'r', text: sum('best') }), h2('td', { class: 'r', text: sum('last') }))));
+      nowCell(r),
+      r.avg5 != null ? h2('td', { class: 'r' }, h2('div', { class: 'sc', text: f2(r.avg5) }), h2('div', { class: 'wh', text: (r.n5 < 5 ? 'last ' + r.n5 + ' · ' : '') + (r.nS ? 'season ' + f2(r.avgS) + ' (' + r.nS + ')' : 'none this season') })) : h2('td', { class: 'r new', text: '—' }),
+      cell(r.best, 'best'), cell(r.last)))),
+    h2('tfoot', null, h2('tr', null, h2('td'), h2('td', { text: 'Total' }), h2('td', { class: 'r', text: rows.reduce((t, r) => t + r.dd, 0).toFixed(1) }), h2('td', { class: 'r' }, nowSum, posted && posted < rows.length ? h2('div', { class: 'wh', text: posted + ' of ' + rows.length + ' dives' }) : null), h2('td', { class: 'r', text: rows.every(r => r.avg5 != null) ? f2(rows.reduce((t, r) => t + r.avg5, 0)) : '—' }), h2('td', { class: 'r', text: sum('best') }), h2('td', { class: 'r', text: sum('last') }))));
 }
 const h2 = (t, a, ...k) => el(t, a, ...k);
 function paintSessions() {
