@@ -135,7 +135,7 @@ button,select{font:inherit;color:inherit}
             <button type="button" data-v="event" aria-pressed="true">Zach's event</button>
             <button type="button" data-v="meet" aria-pressed="false">Whole meet</button>
           </div>
-          <label>Refresh <select id="every" aria-label="Refresh every">
+          <label title="How often the live scores window and the live box on this page refresh">Refresh <select id="every" aria-label="Refresh live scores every">
             <option value="15">15 s</option><option value="30" selected>30 s</option><option value="60">1 min</option><option value="0">Off</option>
           </select></label>
         </div>
@@ -176,7 +176,7 @@ async function load() {
   $('mtitle').textContent = MEET.name;
   $('msub').textContent = MEET.where + ' · Zach Shaddy' + (MEET.team ? ' (' + MEET.team + ')' : '');
   pick(auto(), false);
-  loadLive(); setInterval(loadLive, 60000);
+  loadLive(); scheduleLive();
   setInterval(() => { if (!manual) { const a = auto(); if (a !== cur) pick(a, false); } paintSessions(); paintStatus(); }, 60000);
 }
 function fail(msg) { $('stage').replaceChildren(el('div', { class: 'empty' }, el('p', { text: msg }), el('a', { class: 'ghost', href: './', text: '← Back to The Shadboard' }))); $('status').textContent = 'Offline'; $('msub').textContent = ''; }
@@ -190,8 +190,11 @@ function pick(i, byUser) {
   paintSessions(); paintStatus(); paintDives();
   if (win && !win.closed) { left = 0; refresh(); } else paintDock();
 }
+// The live box re-checks live.json on the same timer as the Refresh selector (Off = no automatic checks).
+let liveTimer = null, liveChecked = null;
+function scheduleLive() { clearInterval(liveTimer); const sec = +$('every').value; if (sec) liveTimer = setInterval(loadLive, sec * 1000); }
 async function loadLive() {
-  try { LIVE = await (await fetch('live.json?t=' + Date.now(), { cache: 'no-store' })).json(); } catch (e) { LIVE = null; }
+  try { LIVE = await (await fetch('live.json?t=' + Date.now(), { cache: 'no-store' })).json(); liveChecked = new Date(); } catch (e) { /* keep the last good copy */ }
   if (cur >= 0) paintDives();
 }
 const f2 = x => x.toFixed(2);
@@ -226,7 +229,7 @@ function paintDives() {
   if (live && !anyOff && rows.some(r => r.now)) {
     const lastI = rows.reduce((m, r, i) => r.now ? i : m, -1), lr = rows[lastI];
     ls.hidden = false;
-    ls.replaceChildren(h2('div', { class: 'lhead' }, h2('span', { class: 'ldot' }), h2('b', { text: 'Live · unofficial' }), h2('span', { class: 'lup', text: LIVE.updated ? 'updated ' + fmtTime(new Date(LIVE.updated)) : '' })),
+    ls.replaceChildren(h2('div', { class: 'lhead' }, h2('span', { class: 'ldot' }), h2('b', { text: 'Live · unofficial' }), h2('span', { class: 'lup', text: (LIVE.updated ? 'scores from ' + fmtTime(new Date(LIVE.updated)) : '') + (liveChecked ? ' · checked ' + liveChecked.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: 'America/Chicago' }) + (+$('every').value ? ', every ' + $('every').selectedOptions[0].text : ', auto-refresh off') : '') })),
       h2('div', { class: 'lgrid' },
         h2('div', null, h2('div', { class: 'lk', text: 'Current place' }), h2('div', { class: 'lv', text: live.currentPlace ? ord(live.currentPlace) : '—' })),
         h2('div', null, h2('div', { class: 'lk', text: 'After last dive' }), h2('div', { class: 'lv', text: lr && lr.now.placeAfter ? ord(lr.now.placeAfter) : '—' }), h2('div', { class: 'lw', text: lr ? 'Dive ' + (lastI + 1) + ' · ' + lr.code + ' · ' + f2(lr.now.score) : '' })),
@@ -307,7 +310,7 @@ document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click'
   view = b.dataset.v; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   if (win && !win.closed) refresh(); paintDock();
 }));
-$('every').addEventListener('change', () => { left = +$('every').value; paintCount(); });
+$('every').addEventListener('change', () => { left = +$('every').value; paintCount(); scheduleLive(); loadLive(); });
 window.addEventListener('pagehide', () => { if (win && !win.closed) win.close(); });
 load();
 </script>
