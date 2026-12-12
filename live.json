@@ -1,6 +1,6 @@
 {
   "note": "Unofficial during-meet scores for Zach, copied from DiveMeets live stats. Per dive: score and his place at the end of that round. currentPlace moves as other divers finish the round in progress. 'updated' = when this file was last refreshed from DiveMeets. Replaced by official results once posted.",
-  "updated": "2026-12-12T19:55:00Z",
+  "updated": "2026-12-12T22:58:00Z",
   "sessions": {
     "2026-12-11|3M|Prelim": {
       "dives": {
@@ -64,6 +64,17 @@
       "currentPlace": 7,
       "total": 300.8,
       "round": 6,
+      "ofRounds": 6
+    },
+    "2026-12-12|1M|Final": {
+      "dives": {
+        "1": {
+          "score": 44.2
+        }
+      },
+      "currentPlace": 6,
+      "total": 345.0,
+      "round": 1,
       "ofRounds": 6
     }
   }
