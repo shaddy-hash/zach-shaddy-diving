@@ -213,7 +213,7 @@ function paintDives() {
   const all = code => DATA.rounds.flatMap(r => r.dives.filter(d => d[1] === code && d[2] === ht).map(d => ({ score: d[4], date: r.date, meet: r.meet, round: r.round, event: r.event, n: d[0] })));
   const inMeet = a => a.date >= MEET.start && a.date <= MEET.end;
   const rows = s.dives.map(([code, dd], i) => {
-    const at = all(code), before = at.filter(a => a.date < MEET.start).sort((a, b) => a.date.localeCompare(b.date) || RO(a.round) - RO(b.round) || a.n - b.n);
+    const at = all(code), before = at.filter(a => a.date < MEET.start || (inMeet(a) && (a.date < s.start.slice(0, 10) || (a.date === s.start.slice(0, 10) && RO(a.round) < RO(s.round))))).sort((a, b) => a.date.localeCompare(b.date) || RO(a.round) - RO(b.round) || a.n - b.n);
     const best = before.reduce((m, a) => !m || a.score > m.score ? a : m, null), last = before[before.length - 1] || null;
     const off = at.filter(a => inMeet(a) && a.event === s.event && a.round === s.round && a.n === i + 1)[0] || null;
     const ld = live && live.dives ? live.dives[i + 1] : null;
@@ -224,7 +224,7 @@ function paintDives() {
     return { i, code, dd, best, last, now, count: before.length, avg5, n5: l5.length, avgS, nS: sea.length };
   });
   const evName = e => e === 'Synchro 3M' ? 'Synchro' : /^HS/.test(e) ? 'High school' : e;
-  const where = a => (a.event !== s.event ? evName(a.event) + ' · ' : '') + a.meet.replace(/ Men and Women.*| Diving Invitetional/, '') + ' · ' + shortDate(a.date);
+  const where = a => (a.event !== s.event ? evName(a.event) + ' · ' : '') + a.meet.replace(/ Men and Women.*| Diving Invitetional/, '') + (inMeet(a) ? ' ' + a.round.toLowerCase() : '') + ' · ' + shortDate(a.date);
   const posted = rows.filter(r => r.now).length;
   $('dl-t').textContent = "Zach's dive list · " + s.label;
   const anyOff = rows.some(r => r.now && !r.now.live), ls = $('dl-live');
