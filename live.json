@@ -1,6 +1,6 @@
 {
   "note": "Unofficial during-meet scores for Zach, copied from DiveMeets live stats. Per dive: score and his place at the end of that round. currentPlace moves as other divers finish the round in progress. 'updated' = when this file was last refreshed from DiveMeets. Replaced by official results once posted. judges (when captured): Zach's three execution scores (Execution 2 on the pool scoreboard), his partner's three (Execution 1) and the five synchronization scores.",
-  "updated": "2026-12-14T16:33:00Z",
+  "updated": "2026-12-14T16:39:00Z",
   "sessions": {
     "2026-12-11|3M|Prelim": {
       "dives": {
@@ -119,15 +119,72 @@
       "dives": {
         "1": {
           "score": 39.6,
-          "placeAfter": 8
+          "placeAfter": 8,
+          "judges": {
+            "zach": [
+              6.0,
+              5.5,
+              5.5
+            ],
+            "partner": [
+              5.5,
+              6.5,
+              6.5
+            ],
+            "sync": [
+              7.5,
+              7.0,
+              7.0,
+              7.0,
+              7.0
+            ]
+          }
         },
         "2": {
           "score": 42.0,
-          "placeAfter": 7
+          "placeAfter": 7,
+          "judges": {
+            "zach": [
+              6.0,
+              5.0,
+              6.0
+            ],
+            "partner": [
+              6.5,
+              7.0,
+              7.0
+            ],
+            "sync": [
+              7.5,
+              7.5,
+              7.5,
+              7.0,
+              7.0
+            ]
+          }
         },
         "3": {
           "score": 55.8,
-          "placeAfter": 8
+          "placeAfter": 8,
+          "judges": {
+            "zach": [
+              5.0,
+              5.0,
+              4.5
+            ],
+            "partner": [
+              6.5,
+              6.5,
+              6.0
+            ],
+            "sync": [
+              6.5,
+              6.0,
+              6.0,
+              5.5,
+              6.5
+            ]
+          }
         },
         "4": {
           "score": 62.22,
@@ -149,10 +206,11 @@
               6.0,
               6.5
             ]
-          }
+          },
+          "placeAfter": 6
         }
       },
-      "currentPlace": 4,
+      "currentPlace": 6,
       "total": 199.62,
       "round": 4,
       "ofRounds": 6
