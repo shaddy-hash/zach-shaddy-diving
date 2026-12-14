@@ -230,7 +230,8 @@ function paintDives() {
   $('dl-t').textContent = "Zach's dive list · " + s.label;
   const anyOff = rows.some(r => r.now && !r.now.live), ls = $('dl-live');
   if (live && !anyOff && rows.some(r => r.now)) {
-    const lastI = rows.reduce((m, r, i) => r.now ? i : m, -1), lr = rows[lastI];
+    // 'After round' shows the latest round that has finished (has a place), so it never goes blank while a round is under way.
+    const doneI = rows.reduce((m, r, i) => r.now && r.now.placeAfter ? i : m, -1), lastI = doneI >= 0 ? doneI : rows.reduce((m, r, i) => r.now ? i : m, -1), lr = rows[lastI];
     ls.hidden = false;
     ls.replaceChildren(h2('div', { class: 'lhead' }, h2('span', { class: 'ldot' }), h2('b', { text: 'Live · unofficial' }), h2('span', { class: 'lup', text: (LIVE.updated ? 'DiveMeets copied ' + fmtTime(new Date(LIVE.updated)) : '') + (liveChecked ? ' · page checked ' + liveChecked.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit', timeZone: 'America/Chicago' }) + (+$('every').value ? ', every ' + $('every').selectedOptions[0].text : ', auto-refresh off') : '') })),
       h2('div', { class: 'lgrid' },
