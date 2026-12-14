@@ -1,6 +1,6 @@
 {
   "note": "Unofficial during-meet scores for Zach, copied from DiveMeets live stats. Per dive: score and his place at the end of that round. currentPlace moves as other divers finish the round in progress. 'updated' = when this file was last refreshed from DiveMeets. Replaced by official results once posted. judges (when captured): Zach's three execution scores (Execution 2 on the pool scoreboard), his partner's three (Execution 1) and the five synchronization scores.",
-  "updated": "2026-12-14T16:57:00Z",
+  "updated": "2026-12-14T18:45:00Z",
   "sessions": {
     "2026-12-11|3M|Prelim": {
       "dives": {
@@ -269,6 +269,36 @@
         "total": 317.4,
         "of": 8
       }
+    },
+    "2026-12-14|Synchro 3M|Final": {
+      "dives": {
+        "1": {
+          "score": 39.6,
+          "judges": {
+            "zach": [
+              6.0,
+              6.0,
+              7.0
+            ],
+            "partner": [
+              7.0,
+              6.5,
+              7.5
+            ],
+            "sync": [
+              6.5,
+              7.0,
+              6.5,
+              7.0,
+              6.5
+            ]
+          }
+        }
+      },
+      "currentPlace": 5,
+      "total": 357.0,
+      "round": 1,
+      "ofRounds": 6
     }
   }
 }
