@@ -9,18 +9,17 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#0b1d2e">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<meta name="theme-color" content="#0b3340">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <style>
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
 /* Watch station: always dark, video on the left, live-scores dock on the right; stacked on phones. */
 :root{
   color-scheme:dark;
-  --bg:#071019; --surface:#0f1b26; --surface-2:#162533; --ink:#eef4f9; --muted:#a6b6c4; --faint:#7d8f9e;
-  --line:#22344a; --accent:#5aa9f0; --live:#e5484d; --gold:#ffc83d;
-  --display:"Barlow Condensed","Arial Narrow",sans-serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --r:14px;
+  --bg:#0a1b21; --surface:#10262e; --surface-2:#16313a; --ink:#e6f0f1; --muted:#a9c0c5; --faint:#93adb3;
+  --line:#28464f; --accent:#7fd0df; --live:#e5484d; --gold:#ffc83d;
+  --display:Archivo,"Helvetica Neue",Arial,sans-serif; --body:Archivo,"Helvetica Neue",Arial,sans-serif;
+  --r:8px;
 }
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -28,14 +27,14 @@ body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16p
 a{color:var(--accent)}
 button,select{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
-.wbar{display:flex;align-items:center;gap:14px;padding:10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:var(--surface);flex-wrap:wrap}
+.wbar{display:flex;align-items:center;gap:14px;padding:10px max(16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line);background:#0b3340;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
 .brand img{width:34px;height:34px;display:block}
-.brand b{font-family:var(--display);font-size:1.25rem;letter-spacing:.02em;text-transform:uppercase}
+.brand b{font-family:var(--display);font-size:1.0625rem;font-stretch:112%}
 .wtitle{min-width:0;flex:1}
-.wtitle h1{margin:0;font-family:var(--display);font-weight:700;font-size:1.35rem;line-height:1.1;letter-spacing:.01em}
+.wtitle h1{margin:0;font-stretch:112%;font-family:var(--display);font-weight:700;font-size:1.35rem;line-height:1.1;letter-spacing:.01em}
 .wtitle .sub{color:var(--muted);font-size:.875rem}
-.pill{display:inline-flex;align-items:center;gap:7px;font-size:.75rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:7px;font-size:.8125rem;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
 .pill.on{border-color:rgba(229,72,77,.7);color:#ffb0b2;background:rgba(229,72,77,.12)}
 .pill .dot{width:8px;height:8px;border-radius:50%;background:var(--live);animation:pulse 1.8s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.6)}70%{box-shadow:0 0 0 8px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
@@ -49,8 +48,8 @@ button,select{font:inherit;color:inherit}
 .sessions{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 .ses{appearance:none;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:10px 12px;cursor:pointer;min-height:64px}
 .ses:hover{border-color:var(--accent)}
-.ses[aria-pressed="true"]{border-color:var(--accent);background:#12304a}
-.ses .sd{font-size:.75rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);display:flex;gap:6px;align-items:center}
+.ses[aria-pressed="true"]{border-color:var(--accent);background:#1b434e}
+.ses .sd{font-size:.8125rem;font-weight:700;color:var(--faint);display:flex;gap:6px;align-items:center}
 .ses .sl{font-weight:700;line-height:1.25;margin-top:2px}
 .ses .st{font-size:.8125rem;color:var(--muted)}
 .ses.live .sd{color:#ff9b9e}
@@ -59,7 +58,7 @@ button,select{font:inherit;color:inherit}
 .card h2{margin:0;font-family:var(--display);font-weight:700;font-size:1.3rem;line-height:1.15}
 .card .note{margin:2px 0 10px}
 .dl{width:100%;border-collapse:collapse;font-size:.9rem}
-.dl th{text-align:left;font-size:.72rem;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.dl th{text-align:left;font-size:.8125rem;color:var(--faint);font-weight:700;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
 .dl td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 .dl tr:last-child td{border-bottom:0}
 .dl .r{text-align:right}
@@ -68,32 +67,32 @@ button,select{font:inherit;color:inherit}
 .dl .dn{font-size:.8125rem;color:var(--muted);margin-top:2px}
 .dl .sc{font-weight:700;font-variant-numeric:tabular-nums;font-size:1rem}
 .dl .sc.best{color:var(--gold)}
-.dl .wh{font-size:.75rem;color:var(--faint);margin-top:1px;line-height:1.3}
+.dl .wh{font-size:.8125rem;color:var(--faint);margin-top:1px;line-height:1.3}
 .dl .new{color:var(--faint);font-size:.8125rem}
 .dl tfoot td{border-top:2px solid var(--line);border-bottom:0;font-weight:700}
 .dl .up{color:#5ee0a0}.dl .down{color:#ff9b9e}
 .dl .thism{color:var(--ink)}
-.dl .fld{font-size:.75rem;color:#8fd0ff;margin-top:2px;line-height:1.3}
+.dl .fld{font-size:.8125rem;color:#7fd0df;margin-top:2px;line-height:1.3}
 .lstat{margin:0 0 12px;font-size:.875rem;color:var(--ink);background:rgba(229,72,77,.1);border:1px solid rgba(229,72,77,.45);border-radius:12px;padding:10px 12px}
-.lhead{display:flex;gap:8px;align-items:center;font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;color:#ffb0b2}
+.lhead{display:flex;gap:8px;align-items:center;font-size:.8125rem;color:#ffb0b2}
 .lhead .lup{margin-left:auto;text-transform:none;letter-spacing:0;color:var(--muted)}
 .lgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
 @media (max-width:600px){.lgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.lk{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.lk{font-size:.8125rem;color:var(--muted);font-weight:700}
 .lv{font-family:var(--display);font-weight:700;font-size:1.9rem;line-height:1.05}
-.lw{font-size:.75rem;color:var(--muted)}
+.lw{font-size:.8125rem;color:var(--muted)}
 .lstat .ldot{width:8px;height:8px;border-radius:50%;background:var(--live);animation:pulse 1.8s infinite}
-.dl td:nth-child(4){background:rgba(90,169,240,.07)}
-@media (max-width:600px){.dl td:nth-child(4){background:rgba(90,169,240,.07)}}
-@media (max-width:600px){.dl .hide-s{display:none}.dl th:nth-child(3),.dl td:nth-child(3){display:none}.dl td,.dl th{padding:8px 4px}.dl .dn{display:none}.dl th{font-size:.66rem;letter-spacing:.03em}}
-.dock{flex:1;min-height:420px;border:1px dashed #3a5677;border-radius:var(--r);background:var(--surface);display:flex;flex-direction:column;overflow:hidden}
+.dl td:nth-child(4){background:rgba(127,208,223,.07)}
+@media (max-width:600px){.dl td:nth-child(4){background:rgba(127,208,223,.07)}}
+@media (max-width:600px){.dl .hide-s{display:none}.dl th:nth-child(3),.dl td:nth-child(3){display:none}.dl td,.dl th{padding:8px 4px}.dl .dn{display:none}.dl th{font-size:.75rem;letter-spacing:.03em}}
+.dock{flex:1;min-height:420px;border:1px dashed #43656f;border-radius:var(--r);background:var(--surface);display:flex;flex-direction:column;overflow:hidden}
 .dockhead{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line)}
 .dockhead h2{margin:0;font-family:var(--display);font-weight:700;font-size:1.25rem}
 .ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.875rem;color:var(--muted)}
 .ctl select{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:5px 8px;min-height:34px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .seg button{border:0;background:none;padding:6px 12px;cursor:pointer;min-height:34px;font-size:.8125rem;font-weight:700;color:var(--muted)}
-.seg button[aria-pressed="true"]{background:var(--accent);color:#061726}
+.seg button[aria-pressed="true"]{background:var(--accent);color:#06222b}
 .dockbody{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
 .dockbody p{margin:0;color:var(--muted);max-width:30rem}
 .big{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;background:var(--live);color:#fff;font-weight:700;font-size:1.05rem;padding:12px 22px;cursor:pointer;min-height:48px;text-decoration:none}
@@ -126,7 +125,7 @@ button,select{font:inherit;color:inherit}
     <div class="video" id="video"></div>
     <div class="vmeta" id="vmeta"></div>
     <div class="sessions" id="sessions" role="group" aria-label="Zach's sessions"></div>
-    <section class="card" id="divecard" aria-labelledby="dl-t" hidden><h2 id="dl-t">Zach's dive list</h2><p class="note" id="dl-note"></p><div class="lstat" id="dl-live" hidden></div><div style="overflow-x:auto"><table class="dl" id="dl"></table></div></section>
+    <section class="card" id="divecard" aria-labelledby="dl-t" hidden><h2 id="dl-t">Zach's dive list</h2><div class="lstat" id="dl-live" hidden></div><div style="overflow-x:auto"><table class="dl" id="dl"></table></div><p class="note" id="dl-note" style="margin-top:14px"></p></section>
   </section>
   <aside class="col" aria-label="Live scores">
     <div class="dock" id="dock">
