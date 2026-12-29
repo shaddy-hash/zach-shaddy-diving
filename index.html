@@ -72,6 +72,10 @@ h3{font-size:1.1875rem;font-weight:700}
 .hero h1{font-size:clamp(2.75rem,5.6vw,4.75rem);font-weight:800;font-stretch:120%;line-height:.96;letter-spacing:-.03em}
 .hero .who{margin-top:18px;font-size:1.0625rem;color:var(--deep-muted);max-width:42ch}
 .hero .who b{color:var(--deep-ink);font-weight:600}
+.pbs{display:flex;flex-wrap:wrap;gap:14px 36px;margin-top:26px}
+.pbs dt{font-size:.9375rem;color:var(--deep-muted)}
+.pbs dd{font-size:clamp(1.625rem,2.5vw,2.125rem);font-weight:780;font-stretch:108%;line-height:1.15;letter-spacing:-.01em}
+.pbs a{color:var(--deep-ink);text-decoration-color:var(--aqua);text-decoration-thickness:2px;text-underline-offset:5px}
 .social{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:20px}
 .social a{color:var(--deep-ink);display:inline-flex;align-items:center;gap:8px;min-height:44px}
 .social svg{width:18px;height:18px;flex:none}
@@ -113,10 +117,19 @@ main{padding-block:0 72px}
 .key span{display:inline-flex;align-items:center;gap:7px}
 .key svg{width:18px;height:12px}
 
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 32px}
+.four li{border-top:1px solid var(--rule-strong);padding:14px 0 4px}
+.four h3{font-size:1.0625rem}.four h3 a{color:inherit;text-decoration-color:var(--rule-strong)}
+.four p{color:var(--muted);font-size:.9375rem;margin-top:4px}
+.four .n{font-size:1.625rem;font-weight:760;font-stretch:108%;margin-top:4px;color:var(--ink)}
+#lvshort h3{min-height:2.2em}
+#lvd{border:0;margin-bottom:14px}#lvd[open]{padding-bottom:28px}
+
 /* Season chart */
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:36px}
-.panelh{border-top:3px solid var(--ink);padding-top:12px;min-height:128px}
-.panelh .big{font-size:2.5rem;font-weight:780;margin-top:4px}
+.panelh{border-top:3px solid var(--ink);padding-top:12px;min-height:142px}
+.panelh h3{font-size:1rem;color:var(--muted);font-weight:600;font-stretch:100%;letter-spacing:0}
+.panelh .big{font-size:1.375rem;font-weight:750;margin-top:3px}
 .panelh p{font-size:.9375rem;color:var(--muted)}
 .panelh p a{color:inherit}
 .chart{position:relative;margin-top:12px}
@@ -125,6 +138,7 @@ main{padding-block:0 72px}
 .chart text.b{fill:var(--best);font-weight:700;font-size:13px}
 .chart text.s{fill:var(--ink);font-weight:600}
 .chart .grid{stroke:var(--rule);stroke-width:1}
+.chart .split{stroke:var(--rule-strong);stroke-width:1.5;stroke-dasharray:3 4}
 .tip{position:absolute;z-index:8;background:var(--ink);color:var(--paper);padding:10px 12px;font-size:.875rem;line-height:1.35;border-radius:6px;width:max-content;max-width:240px;pointer-events:none}
 .tip b{display:block;font-size:1.0625rem}
 .tip a{color:inherit;display:block;padding:8px 0 2px;font-weight:600;pointer-events:auto}
@@ -258,6 +272,7 @@ footer p+p{margin-top:10px}
   .now section{padding:24px}
   .now section:nth-child(2){padding-right:0}
   .now section:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid var(--rule);padding-inline:0}
+  .four{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}
   .facts{display:flex;flex-wrap:wrap;gap:4px 28px}.facts div{display:flex;gap:8px}
   .dv{grid-template-columns:minmax(0,14rem) minmax(0,1fr) 3rem 4rem 4rem 6rem;gap:0 16px}
 }
@@ -270,9 +285,14 @@ footer p+p{margin-top:10px}
   .nav a[aria-current]{border-top-color:var(--aqua)}
   .nav svg{display:block;width:22px;height:22px}
   .hero{grid-template-columns:minmax(0,1fr)}
-  .hpic{order:-1;min-height:0;aspect-ratio:5/4}
+  .hpic{order:-1;min-height:0;aspect-ratio:16/9}
   .htext{padding:22px 18px 18px}
   .hero .who{margin-top:10px;font-size:1rem}.social{margin-top:6px}
+  .pbs{margin-top:16px;gap:12px 26px}
+  .four{grid-template-columns:minmax(0,1fr);row-gap:0}.four li{padding:12px 0;border-top-color:var(--rule)}
+  #lvshort h3{min-height:0}
+  #lvshort li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 16px;align-items:center}
+  #lvshort .n{grid-column:2;grid-row:1/3;margin:0}
   .now .gut{grid-template-columns:minmax(0,1fr)}
   .now section,.now section:first-child,.now section:last-child{padding:20px 0}
   .now section+section{border-left:0;border-top:1px solid var(--rule)}
@@ -318,6 +338,7 @@ footer p+p{margin-top:10px}
   .bl a{grid-template-columns:minmax(0,1fr) auto}.bl .bar2{grid-column:1/-1;order:3}
   .hs{display:none}
 }
+@media (max-width:359px){.pbs{gap:12px 18px!important}.pbs dd{font-size:1.375rem}}
 </style>
 </head>
 <body>
@@ -338,7 +359,8 @@ footer p+p{margin-top:10px}
   <section class="hero" aria-label="Zach Shaddy">
     <div class="htext">
       <h1>Zach Shaddy</h1>
-      <p class="who"><b>Ball State senior, 2026–27.</b> Springboard and platform diver from Omaha, Nebraska. Dives for RipFest in the summer.</p>
+      <p class="who"><b>Ball State senior, 2026–27. Missouri Valley Conference 1 meter champion, 2026.</b> Springboard and platform diver from Omaha, Nebraska. Dives for RipFest in the summer.</p>
+      <dl class="pbs" id="pbs" aria-label="Career bests"></dl>
       <nav class="social" aria-label="Zach's social media">
         <a href="https://www.instagram.com/zach.shaddy/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>Instagram</a>
         <a href="https://www.facebook.com/zach.shaddy.52" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-4 1.8-4 4.3V10H7v4h3v7h4v-7h3l1-4h-4V8.6c0-.4.2-.6.6-.6z"/></svg>Facebook</a>
@@ -348,16 +370,19 @@ footer p+p{margin-top:10px}
   </section>
   <div class="now"><div class="gut" id="now"></div></div>
   <div class="gut">
+    <section class="sec" aria-labelledby="h-hi">
+      <div class="sechead"><h2 id="h-hi">Highlights</h2></div>
+      <ul class="four" id="honors"></ul>
+    </section>
     <section class="sec" aria-labelledby="h-prog">
-      <div class="sechead"><div><h2 id="h-prog">Career bests and scores by season</h2><p class="lede" id="proglede"></p></div>
+      <div class="sechead"><div><h2 id="h-prog">Scores by season</h2><p class="lede">Each dot is one six-dive round in college or USA Diving.</p></div>
         <div class="key" id="key1"></div></div>
       <div class="seg" id="evseg" role="group" aria-label="Board"></div>
       <div class="trio" id="trio"></div>
     </section>
     <section class="sec" aria-labelledby="h-lv">
-      <div class="sechead"><div><h2 id="h-lv">Against national-level judges</h2><p class="lede">Every individual round he has dived at each level of judging, toughest first. The number on the right is his best at that level.</p></div>
-        <div class="key" id="key2"></div></div>
-      <div id="levels"></div>
+      <div class="sechead"><h2 id="h-lv">Best score by level of judging</h2><button class="lnk" type="button" id="lvmore">See every round by level</button></div>
+      <ul class="four" id="lvshort"></ul>
     </section>
     <section class="sec" aria-labelledby="h-news">
       <div class="sechead"><h2 id="h-news">Latest news</h2><a href="#news">All news</a></div>
@@ -377,6 +402,9 @@ footer p+p{margin-top:10px}
 <div id="p-results" class="page gut" hidden>
   <div class="sechead"><div><h1>Results</h1><p class="lede">Every meet with a recorded score. Open a meet to see each round, dive by dive.</p></div>
     <div class="seg" id="rorder" role="group" aria-label="Order"></div></div>
+  <details id="lvd"><summary>Scores by level of judging</summary>
+    <div class="sechead"><p class="lede">Every individual round he has dived at each level of judging, toughest first. The number on the right is his best at that level.</p><div class="key" id="key2"></div></div>
+    <div id="levels"></div></details>
   <div class="ctl" id="rctl"></div>
   <div class="sum" id="rsum" aria-live="polite"></div>
   <div class="rt" id="rtable"></div>
@@ -501,6 +529,13 @@ const NATIONAL_PANEL = new Set(['natl', 'qual']);
 const NEWS = [{"date": "2022-02-24", "team": "Bellevue West", "src": "Omaha World-Herald", "title": "Omaha Creighton Prep's Paul Mathews wins Nebraska state boys diving title", "url": "https://omaha.com/sports/high-school/omaha-creighton-preps-paul-mathews-wins-nebraska-state-boys-diving-title/article_a2d75b3c-95c4-11ec-852f-0b84a62ded7a.html", "sum": "NSAA state diving photo gallery, with several photos of him competing for Bellevue West. He placed 4th (444.35)."}, {"date": "2022-02-24", "team": "Bellevue West", "src": "Bellevue West (X)", "title": "Congratulations to Zach Shaddy on his 4th place finish at the state diving meet", "url": "https://x.com/TbirdEMPIRE/status/1496998085167583233", "sum": "School post with a photo of him on the 4th-place podium at the 2022 NSAA state meet (444.35)."}, {"date": "2023-10-05", "team": "Virginia Tech", "src": "Virginia Tech Athletics", "title": "Tech's incoming men's class ranked 15th in the country", "url": "https://hokiesports.com/news/2023/10/5/techs-incoming-mens-class-ranked-15th-in-the-country", "sum": "Names him, a diver from Nebraska, in Virginia Tech's 2023 recruiting class."}, {"date": "2024-02-25", "team": "Virginia Tech", "src": "Virginia Tech Athletics", "title": "Hokies earn 15 medals at ACC Championships", "url": "https://hokiesports.com/news/2024/02/25/hokies-earn-15-medals-at-acc-championships", "sum": "ACC Championships as a freshman: 1M, 3M and platform prelims."}, {"date": "2024-09-28", "team": "Virginia Tech", "src": "Virginia Tech Athletics", "title": "Hokies sweep George Washington in season opener", "url": "https://hokiesports.com/news/2024/09/28/virginia-tech-swim-dive-hokies-sweep-george-washington-in-season-opener", "sum": "Season opener: 2nd on 1M (312.83)."}, {"date": "2024-11-02", "team": "Virginia Tech", "src": "Virginia Tech Athletics", "title": "Hokies fall to Ohio State Buckeyes at home", "url": "https://hokiesports.com/news/2024/11/2/hokie-swim-dive-hokies-fall-to-ohio-state-buckeyes-at-home", "sum": "3rd on 3M (366.08), 5th on 1M (327.98)."}, {"date": "2025-02-09", "team": "Virginia Tech", "src": "Virginia Tech Athletics", "title": "Hokies host Virginia Tech Invitational", "url": "https://hokiesports.com/news/2025/02/9/virginia-tech-swim-dive-hokies-host-virginia-tech-invitational", "sum": "Home invitational: 1M final 294.95, 3M final 310.75."}, {"date": "2025-10-09", "team": "Ball State", "src": "Ball State Athletics", "title": "S&D Set to Open 2025-26 Season at Indiana Intercollegiates", "url": "https://ballstatesports.com/news/2025/10/9/mens-swimming-and-divings-d-set-to-open-2025-26-season-at-indiana-intercollegiates", "sum": "Preview of his first Ball State meet; links his Sports Link profile."}, {"date": "2025-10-11", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Places Third at Indiana Intercollegiates to Start 2025-26 Season", "url": "https://ballstatesports.com/news/2025/10/11/mens-swimming-and-diving-mens-s-d-places-third-at-indiana-intercollegiates-to-start-2025-26-season", "sum": "His Ball State debut: 10th on 1M (276.70) and 10th on 3M (260.35)."}, {"date": "2025-10-22", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Begins MVC Action at UIC Friday", "url": "https://ballstatesports.com/news/2025/10/22/mens-swimming-and-diving-mens-s-d-begins-mvc-action-at-uic-friday", "sum": "Preview; lists his opening scores as the team's second-best on both boards."}, {"date": "2025-10-24", "team": "Ball State", "src": "SwimSwam", "title": "Ball State Men Top UIC On The Road, 186-112", "url": "https://swimswam.com/ball-state-men-top-uic-on-the-road-186-112/", "sum": "Meet recap: 3rd on 1M and 4th on 3M (301.88)."}, {"date": "2025-11-06", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Set to Host Bellarmine Saturday", "url": "https://ballstatesports.com/news/2025/11/6/mens-swimming-and-diving-mens-s-d-set-to-host-bellarmine-saturday", "sum": "Preview; notes he leads the team on 1M (293.33)."}, {"date": "2025-11-19", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Prepare for 2025 House of Champions", "url": "https://ballstatesports.com/news/2025/11/19/mens-swimming-and-diving-mens-s-d-prepare-for-2025-house-of-champions", "sum": "Preview; he leads the team on both boards (305.40 on 1M, 322.58 on 3M), above the NCAA Zone qualifying marks."}, {"date": "2025-11-21", "team": "Ball State", "src": "Ball State Athletics", "title": "Patterson Leads Men's S&D During Day Two at House of Champions", "url": "https://ballstatesports.com/news/2025/11/21/mens-swimming-and-diving-patterson-leads-mens-s-d-during-day-two-at-house-of-champions", "sum": "House of Champions Invitational, day two. He placed 3rd on 1M (339.70) and platform (275.95) at the meet."}, {"date": "2025-11-22", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Conclude Day Three at House of Champions", "url": "https://ballstatesports.com/news/2025/11/22/mens-swimming-and-diving-mens-s-d-conclude-day-three-at-house-of-champions", "sum": "House of Champions Invitational, final day. His 3M consolation final: 352.20, 1st."}, {"date": "2026-01-13", "team": "Ball State", "src": "Ball State Athletics (YouTube)", "title": "Sports Link: Zach Shaddy (Diving)", "url": "https://www.youtube.com/watch?v=QQcoI13nCm8", "sum": "Ball State video feature on him."}, {"date": "2026-01-15", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Begins 2026 with Action at Miami", "url": "https://ballstatesports.com/news/2026/1/15/mens-swimming-and-diving-mens-s-d-begins-2026-with-action-at-miami", "sum": "Meet preview."}, {"date": "2026-01-16", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Fall to the RedHawks", "url": "https://ballstatesports.com/news/2026/1/16/mens-swimming-and-diving-mens-s-d-fall-to-the-redhawks", "sum": "Tri-meet at Miami (Ohio): won the 1M (316.30) and 3M (321.15)."}, {"date": "2026-01-19", "team": "Ball State", "src": "Ball State Sports Link", "title": "The Flip Master: Zach Shaddy", "url": "https://ballstatesportslink.com/2026/01/19/the-flip-master-zach-shaddy/", "sum": "Written feature profile from Ball State Sports Link."}, {"date": "2026-01-22", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Battles IU Indy for Senior Day", "url": "https://ballstatesports.com/news/2026/1/22/mens-swimming-and-diving-mens-s-d-battles-iu-indy-for-senior-day", "sum": "Meet preview."}, {"date": "2026-01-23", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Show a Strong Performance Versus the Jaguars", "url": "https://ballstatesports.com/news/2026/1/23/mens-swimming-and-diving-mens-s-d-show-a-strong-performance-versus-the-jaguars", "sum": "Dual meet with IU Indy: 2nd on 1M and 3M (358.05)."}, {"date": "2026-01-30", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Finishes Regular Season at Butler Invite This Weekend", "url": "https://ballstatesports.com/news/2026/1/30/mens-swimming-and-diving-mens-s-d-finishes-regular-season-at-butler-invite-this-weekend", "sum": "Regular-season finale preview."}, {"date": "2026-02-06", "team": "Ball State", "src": "Ball State Athletics", "title": "Diving Squads Make Final Stop Before Conference at Miami (OH) Saturday", "url": "https://ballstatesports.com/news/2026/2/6/mens-swimming-and-diving-diving-squads-make-final-stop-at-miami-oh-saturday", "sum": "Preview; notes he leads the team on both boards and has NCAA Zone qualifying marks."}, {"date": "2026-02-07", "team": "Ball State", "src": "Ball State Athletics", "title": "Diving Shows Strong Effort at Miami Invite", "url": "https://ballstatesports.com/news/2026/2/7/mens-swimming-and-diving-diving-shows-strong-effort-at-miami-invite", "sum": "Miami (Ohio) Invitational: 4th on 1M (287.70), 5th on 3M (297.00)."}, {"date": "2026-02-23", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Ready for MVC Championships in Evansville", "url": "https://ballstatesports.com/news/2026/2/23/mens-swimming-and-diving-mens-s-d-ready-for-mvc-championships-in-evansville", "sum": "Preview of the Missouri Valley Conference Championships."}, {"date": "2026-02-25", "team": "Ball State", "src": "Ball State Athletics", "title": "Shaddy's Gold Leads Men's S&D on Day One of MVC Championships", "url": "https://ballstatesports.com/news/2026/2/25/mens-swimming-and-diving-shaddys-gold-leads-mens-s-d-on-day-one-of-mvc-championships", "sum": "MVC 1M champion with 360.15, a conference and Ball State record."}, {"date": "2026-02-27", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Continues Strong Showing on Day Three of MVC Championships", "url": "https://ballstatesports.com/news/2026/2/27/mens-swimming-and-diving-mens-s-d-continues-strong-showing-on-day-four-of-mvc-championships", "sum": "MVC 3M: silver with 365.70, a Ball State record."}, {"date": "2026-03-01", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Claim Relay Medal to Close MVC Championships", "url": "https://ballstatesports.com/news/2026/3/1/mens-swimming-and-diving-mens-s-d-claim-relay-medal-to-close-mvc-championships", "sum": "Wrap-up of the Missouri Valley Conference Championships."}, {"date": "2026-03-06", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's Diving Prepared for Zone Diving Championships in Ypsilanti", "url": "https://ballstatesports.com/news/2026/3/6/mens-swimming-and-diving-mens-diving-prepared-for-zone-diving-championships-in-ypsilanti", "sum": "Preview of the NCAA Zone C Diving Championships."}, {"date": "2026-03-10", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's Diving Finish Competition at 2026 Zone C Championships", "url": "https://ballstatesports.com/news/2026/3/10/mens-swimming-and-diving-mens-diving-finish-competition-at-2026-zone-c-championships", "sum": "NCAA Zone C: 14th on 3M (334.70 in the final round), 16th on 1M (337.40)."}, {"date": "2026-10-21", "team": "Ball State", "src": "Ball State Athletics", "title": "Swimming & Diving Opens 2026-27 Campaign This Week at IU Indy and Indiana Intercollegiates", "url": "https://ballstatesports.com/news/2026/10/21/mens-swimming-and-diving-swimming-diving-opens-2026-27-campaign-this-week-at-iu-indy-and-indiana-intercollegiates", "sum": "Season preview for his senior year."}, {"date": "2026-10-22", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Fall to Jaguars in Season Opener", "url": "https://ballstatesports.com/news/2026/10/22/mens-swimming-and-diving-mens-s-d-fall-to-jaguars-in-season-opener", "sum": "Season opener at IU Indy. He won the 1M (347.85) and was 2nd on 3M (336.30)."}, {"date": "2026-10-24", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Finishes Third at Indiana Intercollegiate", "url": "https://ballstatesports.com/news/2026/10/24/mens-swimming-and-diving-mens-s-d-recap-indiana-intercollegiates", "sum": "Dan Ross Indiana Intercollegiates at Purdue: 3rd on 3M (394.75, a career best) and 5th on 1M (325.85)."}, {"date": "2026-10-27", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Sweep Weekly Conference Awards", "url": "https://ballstatesports.com/news/2026/10/27/mens-swimming-and-diving-mens-s-d-sweep-weekly-conference-awards", "sum": "Named Missouri Valley Conference Diver of the Week after his Purdue meet."}, {"date": "2026-10-27", "team": "Ball State", "src": "Instagram @ballstateswimanddive", "title": "MVC Diver of the Week (first of the season)", "url": "https://www.instagram.com/ballstateswimanddive/p/DfAroTqlhG2/", "sum": "Ball State Swim & Dive's graphic for his first MVC Diver of the Week award this season, part of a Cardinals sweep of the weekly awards."}, {"date": "2026-10-27", "team": "Ball State", "src": "Instagram @mvcsports", "title": "MVC Diver of the Week (first of the season)", "url": "https://www.instagram.com/mvcsports/p/DfAawBQRNq4/", "sum": "The Missouri Valley Conference's weekly honors post naming him Men's Diver of the Week after his record 3-meter score at Purdue."}, {"date": "2026-10-27", "team": "Ball State", "src": "X @MVCsports", "title": "MVC Diver of the Week (first of the season)", "url": "https://x.com/MVCsports/status/2115171676984152553", "sum": "The Missouri Valley Conference's weekly honors post naming him Men's Diver of the Week."}, {"date": "2026-10-27", "team": "Ball State", "src": "X @BallStateSwim", "title": "MVC Diver of the Week (first of the season)", "url": "https://x.com/BallStateSwim/status/2115174396784455702", "sum": "Ball State Swim & Dive's post on the Cardinals sweeping the MVC weekly awards, with Zach named Diver of the Week."}, {"date": "2026-10-29", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Set to Host Conference Foe Miami (OH)", "url": "https://ballstatesports.com/news/2026/10/29/mens-swimming-and-diving-mens-s-d-set-to-host-conference-foe-miami-oh", "sum": "Preview; highlights his record-breaking 3M score (394.75) at Purdue."}, {"date": "2026-10-30", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Drops Competitive Battle to the RedHawks", "url": "https://ballstatesports.com/news/2026/10/30/mens-swimming-and-diving-mens-s-d-drops-home-opener-to-the-redhawks", "sum": "Home dual vs. Miami (Ohio): won the 1M (343.05), 2nd on 3M (341.33)."}, {"date": "2026-11-06", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Celebrates Senior Day Versus UIC", "url": "https://ballstatesports.com/news/2026/11/6/mens-swimming-and-diving-mens-s-d-celebrates-senior-day-versus-uic", "sum": "Senior Day preview."}, {"date": "2026-11-07", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Bests the Flames on Senior Day", "url": "https://ballstatesports.com/news/2026/11/7/mens-swimming-and-diving-mens-s-d-tops-the-flames-on-senior-day", "sum": "Senior Day win over UIC: he won the 1M (322.80) and 3M (353.40)."}, {"date": "2026-11-12", "team": "Ball State", "src": "Instagram @ballstateswimanddive", "title": "MVC Diver of the Week (second of the season)", "url": "https://www.instagram.com/ballstateswimanddive/p/DfpxnyHi13E/", "sum": "Named Missouri Valley Conference Diver of the Week for the second time this season after sweeping both boards against UIC on Senior Day."}, {"date": "2026-11-12", "team": "Ball State", "src": "Instagram @mvcsports", "title": "MVC Diver of the Week (second of the season)", "url": "https://www.instagram.com/mvcsports/p/DfpTE4gx_i_/", "sum": "The Missouri Valley Conference's weekly honors post naming him Men's Diver of the Week."}, {"date": "2026-11-12", "team": "Ball State", "src": "X @BallStateSwim", "title": "MVC Diver of the Week (second of the season)", "url": "https://x.com/BallStateSwim/status/2120958856217919816", "sum": "Ball State Swim & Dive congratulated him on his second weekly conference award of the season after he swept both boards against UIC on Senior Day."}, {"date": "2026-11-12", "team": "Ball State", "src": "X @MVCsports", "title": "MVC Diver of the Week (second of the season)", "url": "https://x.com/MVCsports/status/2120954786941935676", "sum": "The Missouri Valley Conference's weekly honors post naming him Men's Diver of the Week for the second time this season."}, {"date": "2026-12-02", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Travels to Ohio for Akron Zippy Invitational", "url": "https://ballstatesports.com/news/2026/12/2/mens-swimming-and-diving-mens-s-d-tavels-to-ohio-for-akron-zippy-invitational", "sum": "Meet preview."}, {"date": "2026-12-04", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Claims Two Event Wins, Break Two Program Records on Day Two of Zippy Invite", "url": "https://ballstatesports.com/news/2026/12/4/mens-swimming-and-diving-mens-s-d-claims-two-event-wins-break-two-program-records-on-day-two-of-zippy-invite", "sum": "Won the 3M final (371.55) after leading prelims."}, {"date": "2026-12-04", "team": "Ball State", "src": "Instagram @zach.shaddy", "title": "Diving reel posted during the Zippy Invitational", "url": "https://www.instagram.com/zach.shaddy/reel/DgjKbalsKHl/", "sum": "Zach posted a short diving video during the Zippy Invitational in Akron, where he won 1M, 3M and platform."}, {"date": "2026-12-05", "team": "Ball State", "src": "Ball State Athletics", "title": "Men's S&D Claims Four Event Wins, Sets Program Record on Day Three of Zippy Invite", "url": "https://ballstatesports.com/news/2026/12/5/mens-swimming-and-diving-pattersons-program-record-highlights-four-win-day-at-zippy-invite", "sum": "Won the 1M (329.95), completing a sweep of 1M, 3M and platform at the meet."}, {"date": "2026-12-06", "team": "Ball State", "src": "Instagram @zach.shaddy", "title": "\"5 meter quad back\" reel", "url": "https://www.instagram.com/zach.shaddy/reel/DgnbIZExyER/", "sum": "Zach posted a reel of a quadruple back somersault from the 5-meter platform. It drew more than 2,000 likes."}, {"date": "2026-12-09", "team": "Ball State", "src": "Ball State Athletics", "title": "Patterson, Shaddy Lead Ball State to Second MVC Weekly Awards Sweep", "url": "https://ballstatesports.com/news/2026/12/9/mens-swimming-and-diving-patterson-shaddy-lead-ball-state-to-second-mvc-weekly-awards-sweep", "sum": "Named MVC Diver of the Week for the third time this season after sweeping 1M, 3M and platform at the Zippy Invitational."}, {"date": "2026-12-09", "team": "Ball State", "src": "Instagram @ballstateswimanddive", "title": "MVC Diver of the Week (third of the season)", "url": "https://www.instagram.com/ballstateswimanddive/p/DgvFF-1FmrQ/", "sum": "Ball State Swim & Dive's graphic for his third Diver of the Week award this season, part of a second MVC weekly awards sweep for the Cardinals."}, {"date": "2026-12-09", "team": "Ball State", "src": "Instagram @mvcsports", "title": "MVC Diver of the Week (third of the season)", "url": "https://www.instagram.com/mvcsports/p/DgvEcYuF8jk/", "sum": "The Missouri Valley Conference's weekly honors post naming him Men's Diver of the Week, alongside Ball State's George Patterson as Swimmer of the Week."}, {"date": "2026-12-09", "team": "Ball State", "src": "X @BallStateSwim", "title": "MVC Diver of the Week (third of the season)", "url": "https://x.com/BallStateSwim/status/2130711547995472345", "sum": "Ball State Swim & Dive marked another MVC weekly award sweep, with his third Diver of the Week award this season and George Patterson's first Swimmer of the Week."}, {"date": "2026-12-09", "team": "Ball State", "src": "X @MVCsports", "title": "MVC Diver of the Week (third of the season)", "url": "https://x.com/MVCsports/status/2130709272866554125", "sum": "The Missouri Valley Conference's Swim & Dive Weekly Honors post naming him Men's Diver of the Week."}, {"date": "2026-12-12", "team": "RipFest", "src": "Instagram @ballstateswimanddive", "title": "Into the 1M final at Winter Nationals", "url": "https://www.instagram.com/ballstateswimanddive/p/Dg3QKJ3CC-x/", "sum": "Ball State Swim & Dive announced that Zach made the 1-meter final at the USA Diving Winter National Championships, streamed on USA Diving's YouTube channel."}, {"date": "2026-12-12", "team": "RipFest", "src": "X @BallStateSwim", "title": "Into the 1M final at Winter Nationals", "url": "https://x.com/BallStateSwim/status/2131862154722914327", "sum": "Ball State Swim & Dive's post that Zach was diving in the 1-meter final at Winter Nationals."}, {"date": "2026-12-12", "team": "RipFest", "src": "Instagram @ballstateswimanddive", "title": "\"A great finals performance in Midland\"", "url": "https://www.instagram.com/ballstateswimanddive/p/Dg3xquTCBUU/", "sum": "Ball State Swim & Dive congratulated Zach on his 1-meter final at Winter Nationals in Midland, Texas, where he placed 12th."}, {"date": "2026-12-12", "team": "RipFest", "src": "X @BallStateSwim", "title": "\"A great finals performance in Midland\"", "url": "https://x.com/BallStateSwim/status/2131935751877120020", "sum": "Ball State Swim & Dive's post on Zach's 1-meter final at Winter Nationals."}, {"date": "2026-12-13", "team": "RipFest", "src": "Facebook Zach Shaddy", "title": "Winter Nationals prelim highlights reel", "url": "https://www.facebook.com/reel/1515493403845831/", "sum": "Zach posted a highlights reel of his preliminary dives at the USA Diving Winter National Championships in Midland, Texas."}, {"date": "2026-12-22", "team": "RipFest", "src": "Instagram @ripfestdiving", "title": "RipFest named team champion at Winter Nationals", "url": "https://www.instagram.com/ripfestdiving/p/DhQoMwVIOvo/", "sum": "RipFest Diving celebrated winning the team title at the 2026 USA Diving Winter National Championships in Midland. The recap lists Zach 12th on 1-meter and 4th in 3-meter synchro with Andrew Bell."}];
 // The hero photo is set here on purpose, so adding photos to PHOTOS never changes the top of the page.
 const HERO = { src: 'https://dxbhsrqyrr690.cloudfront.net/sidearm.nextgen.sites/bsu.sidearmsports.com/images/2026/3/6/DSC_0880.JPG', alt: 'Zach Shaddy leaping from the 1-meter springboard at the 2026 Missouri Valley Conference Championships' };
+// Career highlights, each linked to its source. Weekly awards are counted from the news list, so they stay current.
+const HONORS = [
+  { t: 'Conference champion, 1 meter', s: '360.15 at the 2026 Missouri Valley Championships, a conference and Ball State record.', u: 'https://ballstatesports.com/news/2026/2/25/mens-swimming-and-diving-shaddys-gold-leads-mens-s-d-on-day-one-of-mvc-championships' },
+  { t: 'Swept all three boards', s: 'Won 1 meter, 3 meter and platform at the Zippy Invitational, December 2026.', u: 'https://ballstatesports.com/news/2026/12/9/mens-swimming-and-diving-patterson-shaddy-lead-ball-state-to-second-mvc-weekly-awards-sweep' },
+  { t: 'Two national finals', s: '1 meter finalist at the 2026 USA Diving Summer Nationals (10th) and Winter Nationals (12th).', m: '2026 USA Diving Winter Nationals' }
+];
+const TIMES = ['', 'once', 'twice', 'three times', 'four times', 'five times', 'six times', 'seven times', 'eight times'];
 const EVN = { '1M': '1 meter', '3M': '3 meter', 'Platform': 'Platform', 'Synchro 3M': '3 meter synchro', 'HS 1M (11 dives)': 'High school, 11 dives', 'HS 1M dual (6 dives)': 'High school, 6 dives' };
 const evn = e => EVN[e] || e;
 const IND = ['1M', '3M', 'Platform'];
@@ -581,10 +616,19 @@ function seasonChart(host, o) {
   const ss = [...new Set(o.pts.map(p => p.season))].sort();
   const paint = () => {
     const W = host.clientWidth; if (!W) return;
-    const H = o.height, L = 32, T = 22, B = 44, cw = (W - L) / ss.length, pad = Math.min(16, cw * .14);
+    const H = o.height, L = 32, T = o.teams ? 42 : 22, B = 44, cw = (W - L) / ss.length, pad = Math.min(16, cw * .14);
     const y = v => T + (H - T - B) * (1 - (v - o.lo) / (o.hi - o.lo));
     const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, height: H, tabindex: 0, role: 'group', 'aria-roledescription': 'chart', 'aria-label': o.label + '. Use the arrow keys to move through the scores and Enter to open one.' });
     for (let v = o.lo; v <= o.hi; v += o.step) svg.append(s('line', { class: 'grid', x1: L, x2: W, y1: y(v), y2: y(v) }), s('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end' }, String(v)));
+    if (o.teams) { // name the college above its seasons, with a line where he changed schools
+      const col = ss.map(se => { const q = o.pts.filter(p => p.season === se && /NCAA/.test((PATH.find(x => x.team === p.team) || {}).yrs || '')); return q.length ? q[0].team : ''; });
+      let from = 0;
+      for (let i = 1; i <= ss.length; i++) if (i === ss.length || col[i] !== col[from]) {
+        if (col[from]) svg.append(s('text', { x: L + (from + i) / 2 * cw, y: 12, 'text-anchor': 'middle' }, col[from]));
+        if (i < ss.length) svg.append(s('line', { class: 'split', x1: L + i * cw, x2: L + i * cw, y1: 2, y2: H - B }));
+        from = i;
+      }
+    }
     const P = [];
     ss.forEach((se, i) => {
       const x0 = L + i * cw + pad, x1 = L + (i + 1) * cw - pad, q = o.pts.filter(p => p.season === se), av = mean(q.map(p => p.v));
@@ -623,7 +667,7 @@ function seasonChart(host, o) {
   };
   paint(); redraw.set(host, paint);
 }
-const roundPt = r => ({ v: r.score, season: r.season, pos: seasonPos(r), open: prelim(r), best: isBest(r), href: mlink(r.m), lines: [r.m.title, fd(r.date), r.round + (placeTx(r) ? ', ' + placeTx(r) : '')] });
+const roundPt = r => ({ v: r.score, season: r.season, team: r.team, pos: seasonPos(r), open: prelim(r), best: isBest(r), href: mlink(r.m), lines: [r.m.title, fd(r.date), r.round + (placeTx(r) ? ', ' + placeTx(r) : '')] });
 
 // One-line strip: a dot per score on a shared scale, a tick at the average, the best in red. Positions are percentages, so no redraw.
 function strip(vals, lo, hi, ticks, label) {
@@ -649,7 +693,7 @@ function nowStrip() {
   }
   const last = MEETS[0], cur = SEASONS[SEASONS.length - 1], sm = MEETS.filter(m => m.season === cur), sr = sm.flatMap(m => m.rounds), n = next[0];
   const days = n ? Math.round((D(n.start) - D(t)) / 864e5) : 0;
-  const wins = sr.filter(r => r.round === 'Final' && r.pl.n === 1).length, pb = Object.values(BEST).filter(r => r && r.season === cur && IND.includes(r.event));
+  const wins = sr.filter(r => r.round === 'Final' && r.pl.n === 1).length, pb = Object.values(BEST).filter(r => r && r.season === cur);
   $('now').replaceChildren(
     h('section', null, h('h2', { text: 'Latest meet' }), h('h3', null, h('a', { href: mlink(last), text: last.title })), h('p', { class: 'when', text: span(last.start, last.end) }), resRows(last)),
     n ? h('section', null, h('h2', { text: 'Next meet' }), h('h3', { text: n.name }), h('p', { class: 'when', text: span(n.start, n.end) + (days === 1 ? ', tomorrow' : ', in ' + days + ' days') }), h('p', { class: 'when', text: n.where }),
@@ -660,21 +704,29 @@ let homeEv = '3M';
 function progress() {
   const evs = IND.filter(e => BEST[e]), pool = RS.filter(r => evs.includes(r.event)), vs = pool.map(r => r.score);
   const lo = Math.floor(Math.min(...vs) / 50) * 50, hi = Math.ceil(Math.max(...vs) / 50) * 50;
-  const gains = evs.map(e => { const g = [...group(pool.filter(r => r.event === e), r => r.season).entries()].sort((a, b) => a[0].localeCompare(b[0])).filter(([, v]) => v.length > 2); if (g.length < 2) return null; const a = g[0], b = g[g.length - 1]; return { e, from: a[0], to: b[0], a: mean(a[1].map(r => r.score)), b: mean(b[1].map(r => r.score)) }; }).filter(Boolean);
-  const g = maxBy(gains, z => z.b - z.a);
-  $('proglede').textContent = g && g.b > g.a ? `His ${evn(g.e)} average has gone from ${g.a.toFixed(0)} in ${seas(g.from)} to ${g.b.toFixed(0)} in ${seas(g.to)}. Each dot is one six-dive round in college or USA Diving.` : 'Each dot is one six-dive round in college or USA Diving.';
+  // The title of each chart says what it shows: the change in his average, when there are enough rounds to compare.
+  const takeaway = rs => {
+    const g = [...group(rs, r => r.season).entries()].sort((x, y) => x[0].localeCompare(y[0])), f = g[0], l = g[g.length - 1], av = v => Math.round(mean(v.map(r => r.score)));
+    if (g.length < 2 || f[1].length < 3 || l[1].length < 3) return rs.length + ' rounds, best in ' + seas(maxBy(rs, r => r.score).season);
+    const d = av(l[1]) - av(f[1]);
+    return d ? `Average ${d > 0 ? 'up' : 'down'} ${Math.abs(d)} points since ${seas(f[0])}` : 'Average level since ' + seas(f[0]);
+  };
   const box = $('trio'); box.replaceChildren();
   for (const e of evs) {
     const b = BEST[e], ch = h('div', { class: 'chart' });
-    box.append(h('div', { 'data-ev': e, 'data-off': e !== homeEv }, h('div', { class: 'panelh' }, h('h3', { text: evn(e) }), h('div', { class: 'big num best', text: f2(b.score) }), h('p', null, h('a', { href: mlink(b.m), text: b.m.title }), ', ' + fm(b.date))), ch));
-    seasonChart(ch, { pts: pool.filter(r => r.event === e).map(roundPt), lo, hi, step: 50, height: 300, label: evn(e) + ' round scores by season, career best ' + f2(b.score) });
+    box.append(h('div', { 'data-ev': e, 'data-off': e !== homeEv }, h('div', { class: 'panelh' }, h('h3', { text: evn(e) }), h('div', { class: 'big', text: takeaway(pool.filter(r => r.event === e)) }), h('p', null, 'Best ' + f2(b.score) + ', ', h('a', { href: mlink(b.m), text: b.m.title }), ', ' + fm(b.date))), ch));
+    seasonChart(ch, { pts: pool.filter(r => r.event === e).map(roundPt), lo, hi, step: 50, height: 316, teams: true, label: evn(e) + ' round scores by season, career best ' + f2(b.score) });
   }
   seg('evseg', evs.map(e => [e, evn(e)]), () => homeEv, v => { homeEv = v; box.querySelectorAll('[data-ev]').forEach(d => d.toggleAttribute('data-off', d.dataset.ev !== v)); redraw.forEach(f => f()); });
 }
+const LEVELS = () => [...TIERS, { id: 'other', name: 'All other college meets', panel: '' }].map(t => ({ t, rs: RS.filter(r => IND.includes(r.event) && ((tierOf(r.meet) || {}).id || 'other') === t.id) })).filter(x => x.rs.length);
+function levelsShort() {
+  $('lvshort').replaceChildren(...LEVELS().map(({ t, rs }) => { const b = maxBy(rs, r => r.score); return h('li', null, h('h3', { text: t.name }), h('div', { class: 'n num' }, h('a', { style: 'color:inherit', href: mlink(b.m), 'aria-label': f2(b.score) + ', open ' + b.m.title, text: f2(b.score) })), h('p', { text: rs.length + ' rounds, average ' + mean(rs.map(r => r.score)).toFixed(0) })); }));
+  $('lvmore').onclick = () => { location.hash = 'results'; $('lvd').open = true; };
+}
 function levels() {
-  const lo = 200, hi = 400, tk = [200, 250, 300, 350, 400], pool = RS.filter(r => IND.includes(r.event));
-  const rows = [...TIERS, { id: 'other', name: 'All other college meets', panel: '' }].map(t => {
-    const rs = pool.filter(r => ((tierOf(r.meet) || {}).id || 'other') === t.id); if (!rs.length) return null;
+  const lo = 200, hi = 400, tk = [200, 250, 300, 350, 400];
+  const rows = LEVELS().map(({ t, rs }) => {
     const b = maxBy(rs, r => r.score), ms = [...new Set(rs.map(r => r.m))], js = [...new Set(ms.map(m => (PANELS[m.name] || {}).judges).filter(Boolean))].sort();
     return h('div', { class: 'lv' }, h('div', null, h('h3', { text: t.name }), h('p', { text: (t.panel ? t.panel + (js.length ? ', ' + js.join(' or ') + ' judges' : '') + '. ' : '') + ms.length + ' meets, ' + rs.length + ' rounds' })),
       strip(rs.map(r => r.score), lo, hi, tk, `${t.name}: ${rs.length} rounds, average ${f2(mean(rs.map(r => r.score)))}, best ${f2(b.score)}`),
@@ -684,6 +736,13 @@ function levels() {
 }
 const ext = (href, text) => h('a', { href, target: '_blank', rel: 'noopener', text });
 const story = n => h('li', null, h('time', { datetime: n.date, text: fd(n.date) }), h('div', null, h('h3', null, ext(n.url, n.title)), n.sum ? h('p', { text: n.sum }) : null, h('div', { class: 'src' }, n.srcs.length > 1 ? n.srcs.map(x => ext(x.url, x.src)) : n.src)));
+function top() {
+  $('pbs').replaceChildren(...IND.filter(e => BEST[e]).map(e => h('div', null, h('dt', { text: evn(e) + ' best' }), h('dd', { class: 'num' }, h('a', { href: mlink(BEST[e].m), 'aria-label': f2(BEST[e].score) + ', open ' + BEST[e].m.title, text: f2(BEST[e].score) })))));
+  const cur = SEASONS[SEASONS.length - 1], wk = STORIES.filter(n => /^MVC Diver of the Week/.test(n.title) && seasonOf(n.date) === cur), k = new Set(wk.map(n => n.title)).size;
+  const list = HONORS.map(x => { const m = x.m && MEETS.find(z => z.name === x.m); return { ...x, u: m ? mlink(m) : x.u }; });
+  if (k) list.splice(1, 0, { t: 'Diver of the Week' + (k > 1 ? ', ' + (TIMES[k] || k + ' times') : ''), s: 'Missouri Valley Conference award, ' + seas(cur) + ' season. Latest: ' + fd(wk[0].date) + '.', u: wk[0].url });
+  $('honors').replaceChildren(...list.map(x => h('li', null, h('h3', null, x.u && x.u[0] === '#' ? h('a', { href: x.u, text: x.t }) : ext(x.u, x.t)), h('p', { text: x.s }))));
+}
 function homeRest() {
   $('hpic').replaceChildren(pic(HERO.src, 1600, { alt: HERO.alt, fetchpriority: 'high' }));
   $('heads').replaceChildren(...STORIES.slice(0, 3).map(story));
@@ -793,7 +852,7 @@ function diveView(d) {
 
 // ---------- routes: every page, meet and dive has its own address, so Back and shared links work ----------
 const TABS = ['home', 'results', 'dives', 'news'], OLD = { overview: 'home', meets: 'results', rounds: 'results' }, drawn = {}, pos = {};
-const DRAW = { home() { nowStrip(); progress(); levels(); homeRest(); }, results() { resultsControls(); results(); }, dives() { divesControls(); dives(); }, news };
+const DRAW = { home() { nowStrip(); top(); progress(); levelsShort(); homeRest(); }, results() { levels(); resultsControls(); results(); }, dives() { divesControls(); dives(); }, news };
 // Each history entry is numbered so Close can step back to the page underneath instead of piling up entries.
 let tab = null, at = -1, base = null, first = 0;
 const dlg = $('dlg');
