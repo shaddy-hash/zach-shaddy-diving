@@ -147,7 +147,7 @@ main{padding-block:0 72px}
 .lv p{font-size:.875rem;color:var(--muted)}
 .lv .r{text-align:right}
 .lv .r a{font-size:1.375rem;font-weight:750}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 56px}
 
 /* News */
 .nl li{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:4px 24px;padding:18px 0;border-top:1px solid var(--rule)}
@@ -259,7 +259,6 @@ footer p+p{margin-top:10px}
   .now section:nth-child(2){padding-right:0}
   .now section:nth-child(3){grid-column:1/-1;border-left:0;border-top:1px solid var(--rule);padding-inline:0}
   .facts{display:flex;flex-wrap:wrap;gap:4px 28px}.facts div{display:flex;gap:8px}
-  .two{grid-template-columns:minmax(0,1fr);gap:0}
   .dv{grid-template-columns:minmax(0,14rem) minmax(0,1fr) 3rem 4rem 4rem 6rem;gap:0 16px}
 }
 @media (max-width:760px){
@@ -290,6 +289,7 @@ footer p+p{margin-top:10px}
   .lv.h>:first-child,.lv.h>:last-child{display:none}
   .lv .strip{order:3}
   .nl li{grid-template-columns:minmax(0,1fr)}
+  .teams{grid-template-columns:minmax(0,1fr)}
   .photos{margin-right:-18px}.photos .f{height:230px}
   .ctl{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .ctl>*{min-width:0}.ctl select,.ctl input{width:100%}
@@ -367,16 +367,10 @@ footer p+p{margin-top:10px}
       <div class="sechead"><h2 id="h-ph">Photos</h2></div>
       <div class="photos" id="photos" tabindex="0" role="region" aria-label="Photos, newest first"></div>
     </section>
-    <div class="two">
-      <section class="sec" aria-labelledby="h-tm">
-        <div class="sechead"><h2 id="h-tm">Teams and coaches</h2></div>
-        <ul class="teams" id="teams"></ul>
-      </section>
-      <section class="sec" aria-labelledby="h-hs">
-        <div class="sechead"><div><h2 id="h-hs">High school, 1 meter</h2><p class="lede">These meets were 11 dives, so totals run higher than six-dive college rounds. No 2020–21 results were found.</p></div></div>
-        <div class="chart" id="hs"></div>
-      </section>
-    </div>
+    <section class="sec" aria-labelledby="h-tm">
+      <div class="sechead"><h2 id="h-tm">Teams and coaches</h2></div>
+      <ul class="teams" id="teams"></ul>
+    </section>
   </div>
 </div>
 
@@ -695,8 +689,6 @@ function homeRest() {
   $('heads').replaceChildren(...STORIES.slice(0, 3).map(story));
   $('photos').replaceChildren(...PHOTOS.slice().reverse().filter(p => p.src).map(p => { const im = pic(p.src, p.wide ? 900 : 560, { alt: 'Zach Shaddy, ' + p.t + ', ' + p.s, loading: 'lazy' }); return h('figure', null, p.href ? h('a', { class: 'f', href: p.href, target: '_blank', rel: 'noopener' }, im) : h('div', { class: 'f' }, im), h('figcaption', null, h('b', { text: p.t }), p.s, p.credit ? h('span', { style: 'display:block', text: 'Photo: ' + p.credit }) : null)); }));
   $('teams').replaceChildren(...PATH.map(p => h('li', null, logo(p.team), h('div', null, h('h3', { text: p.name || p.team }), h('p', { text: p.yrs }), h('p', null, p.role + ': ', p.coaches.map(([n, u], i) => [i ? ', then ' : '', u ? ext(u, n) : n]))))));
-  const hs = RS.filter(r => r.event === 'HS 1M (11 dives)'), v = hs.map(r => r.score);
-  if (hs.length) seasonChart($('hs'), { pts: hs.map(roundPt), lo: Math.floor(Math.min(...v) / 50) * 50, hi: Math.ceil(Math.max(...v) / 50) * 50, step: 50, height: 280, label: 'High school 1 meter scores by season' });
 }
 
 // ---------- controls ----------
